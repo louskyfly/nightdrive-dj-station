@@ -4,6 +4,7 @@ import { Booth } from './booth.js';
 import { Wall, closeModal } from './wall.js';
 import { LiveInput } from './live.js';
 import { Spotify } from './spotify.js';
+import { Tuto } from './tuto.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -63,6 +64,18 @@ const spotify = new Spotify({
     live.capture('display');
   },
   onConnected: () => openSources('spotify'),
+});
+
+const tuto = new Tuto({ booth, notify: toast, onBooth: () => switchTab('booth') });
+window.__tuto = tuto;
+
+$('#btnTuto').addEventListener('click', () => {
+  booth.closeLibrary();
+  tuto.open();
+});
+$('#helpTuto')?.addEventListener('click', () => {
+  closeModal('#helpModal');
+  tuto.open();
 });
 
 function setSourcesTab(tab) {

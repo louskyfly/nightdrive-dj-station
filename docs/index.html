@@ -35,6 +35,10 @@
       <div class="top-meter" title="Niveau master">
         <i style="--v:0"></i><i style="--v:0"></i>
       </div>
+      <button class="btn ghost tuto-btn" id="btnTuto" title="Tutoriel — apprendre à mixer">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5z"/><path d="M4 18.5A2.5 2.5 0 0 1 6.5 16H20"/></svg>
+        <span>Tuto</span>
+      </button>
       <button class="btn ghost sources-btn" id="btnSources" title="Entrées audio & Spotify">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h5M4 12h9M4 17h13"/><circle cx="12" cy="7" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="20" cy="17" r="2"/></svg>
         <span>Sources</span>
@@ -454,6 +458,39 @@
   </section>
 </template>
 
+<!-- ============================== TUTO ============================== -->
+<div class="tuto hidden" id="tuto" aria-hidden="true">
+  <div class="tuto-shell">
+    <aside class="tuto-nav">
+      <div class="tuto-nav-head">
+        <b>TUTO</b>
+        <span>Apprendre la table de mixage</span>
+      </div>
+      <nav id="tutoNav"></nav>
+      <div class="tuto-nav-foot">
+        <button class="btn primary" id="tutoGuide" type="button">Guide interactif</button>
+        <button class="btn ghost" id="tutoClose2" type="button">Fermer</button>
+      </div>
+    </aside>
+    <main class="tuto-main">
+      <button class="btn icon tuto-close" id="tutoClose" type="button" aria-label="Fermer">×</button>
+      <article class="tuto-article" id="tutoContent"></article>
+    </main>
+  </div>
+</div>
+
+<div class="tour hidden" id="tour" aria-live="polite">
+  <div class="tour-spot" id="tourSpot"></div>
+  <div class="tour-bubble" id="tourBubble">
+    <div class="tour-step" id="tourStep">Étape 1 / 9</div>
+    <p id="tourText"></p>
+    <div class="tour-actions">
+      <button class="btn tiny ghost" id="tourQuit" type="button">Quitter</button>
+      <button class="btn tiny" id="tourNext" type="button">Suivant</button>
+    </div>
+  </div>
+</div>
+
 <!-- ============================ SOURCES ============================ -->
 <div class="modal hidden" id="sourcesModal" role="dialog" aria-modal="true">
   <div class="modal-card sources-card">
@@ -626,6 +663,10 @@
         </ul>
         <p class="help-note">Le serveur doit tourner pour le multi-appareils : <code>start.bat</code>.</p>
       </div>
+    </div>
+    <div class="help-foot">
+      <button class="btn primary" id="helpTuto" type="button">Ouvrir le tuto complet</button>
+      <span>Les bases, les transitions, les exercices et un guide interactif.</span>
     </div>
   </div>
 </div>

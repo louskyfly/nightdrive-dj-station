@@ -29,6 +29,17 @@ Pour arrêter, fermez la fenêtre ou faites `Ctrl + C`.
 
 ---
 
+## Apprendre à mixer
+
+Bouton **Tuto** en haut à droite : un guide complet en 9 chapitres (démarrer, anatomie du mixer,
+préparer un morceau, tempo et phrases, transitions, effets, exercices, erreurs fréquentes, lexique).
+
+Le bouton **Guide interactif** surligne les commandes dans l'application et avance quand vous faites
+l'action : charger deux morceaux, lancer, synchroniser, couper les basses, amener le crossfader…
+Parfait pour un premier mix guidé pas à pas.
+
+---
+
 ## 1. Table de mixage
 
 ### Charger de la musique

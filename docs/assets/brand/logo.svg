@@ -5,21 +5,32 @@
       <stop offset="0.45" stop-color="#111419"/>
       <stop offset="1" stop-color="#07090c"/>
     </linearGradient>
+    <radialGradient id="lg-halo" cx="0.5" cy="0.55" r="0.65">
+      <stop offset="0" stop-color="#ff8a1e" stop-opacity="0.18"/>
+      <stop offset="1" stop-color="#ff8a1e" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="lg-disc" cx="0.35" cy="0.28" r="0.85">
+      <stop offset="0" stop-color="#2b3039"/>
+      <stop offset="0.5" stop-color="#13161b"/>
+      <stop offset="1" stop-color="#05070a"/>
+    </radialGradient>
     <linearGradient id="lg-amber" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#ffd79b"/>
       <stop offset="0.42" stop-color="#ff9a33"/>
       <stop offset="1" stop-color="#ff6a00"/>
     </linearGradient>
-    <radialGradient id="lg-halo" cx="0.5" cy="0.25" r="0.75">
-      <stop offset="0" stop-color="#ff8a1e" stop-opacity="0.26"/>
-      <stop offset="1" stop-color="#ff8a1e" stop-opacity="0"/>
-    </radialGradient>
-    <filter id="lg-glow" x="-35%" y="-35%" width="170%" height="170%">
-      <feGaussianBlur stdDeviation="12" result="blur"/>
-      <feMerge>
-        <feMergeNode in="blur"/>
-        <feMergeNode in="SourceGraphic"/>
-      </feMerge>
+    <linearGradient id="lg-metal" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#dfe4ea"/>
+      <stop offset="0.5" stop-color="#aab2be"/>
+      <stop offset="1" stop-color="#727c89"/>
+    </linearGradient>
+    <linearGradient id="lg-base" x1="0" y1="0" x2="0.7" y2="1">
+      <stop offset="0" stop-color="#3c434d"/>
+      <stop offset="1" stop-color="#14171b"/>
+    </linearGradient>
+    <filter id="lg-soft" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="10" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
     </filter>
   </defs>
 
@@ -27,12 +38,34 @@
     <rect width="512" height="512" rx="118" fill="url(#lg-bg)"/>
     <rect width="512" height="512" rx="118" fill="url(#lg-halo)"/>
     <rect x="5" y="5" width="502" height="502" rx="113" fill="none" stroke="#ffffff" stroke-opacity="0.07" stroke-width="2"/>
-    <circle cx="256" cy="248" r="182" fill="none" stroke="#ffffff" stroke-opacity="0.055" stroke-width="2"/>
-    <circle cx="256" cy="248" r="148" fill="none" stroke="#ffffff" stroke-opacity="0.04" stroke-width="2"/>
-    <circle cx="256" cy="248" r="114" fill="none" stroke="#ffffff" stroke-opacity="0.03" stroke-width="2"/>
-    <path d="M152 368V148l208 220V148" fill="none" stroke="url(#lg-amber)" stroke-width="58" stroke-linecap="round" stroke-linejoin="round" filter="url(#lg-glow)"/>
-    <line x1="152" y1="426" x2="360" y2="426" stroke="#3fe4ff" stroke-width="9" stroke-linecap="round" opacity="0.6"/>
-    <circle cx="256" cy="426" r="16" fill="#0b0d11" stroke="#3fe4ff" stroke-width="7"/>
+
+    <circle cx="236" cy="272" r="154" fill="url(#lg-disc)"/>
+    <circle cx="236" cy="272" r="154" fill="none" stroke="#ffffff" stroke-opacity="0.12" stroke-width="3"/>
+    <g fill="none" stroke="#ffffff" stroke-opacity="0.055" stroke-width="2.4">
+      <circle cx="236" cy="272" r="136"/>
+      <circle cx="236" cy="272" r="118"/>
+      <circle cx="236" cy="272" r="100"/>
+      <circle cx="236" cy="272" r="82"/>
+      <circle cx="236" cy="272" r="66"/>
+    </g>
+    <path d="M 118 214 A 130 130 0 0 1 196 130" fill="none" stroke="#ffb35c" stroke-opacity="0.22" stroke-width="3" stroke-linecap="round"/>
+
+    <circle cx="236" cy="272" r="54" fill="url(#lg-amber)" filter="url(#lg-soft)"/>
+    <circle cx="236" cy="272" r="54" fill="url(#lg-amber)"/>
+    <circle cx="236" cy="272" r="49" fill="none" stroke="#ffd79b" stroke-opacity="0.45" stroke-width="2"/>
+    <circle cx="236" cy="272" r="8" fill="#08090c"/>
+
+    <circle cx="424" cy="118" r="32" fill="url(#lg-base)" stroke="#05070a" stroke-width="3"/>
+    <circle cx="424" cy="118" r="11" fill="#8b93a1" fill-opacity="0.65"/>
+    <line x1="410" y1="140" x2="326" y2="234" stroke="url(#lg-metal)" stroke-width="16" stroke-linecap="round"/>
+    <g transform="translate(318 246) rotate(128)">
+      <rect x="-21" y="-11" width="42" height="22" rx="7" fill="#181c22" stroke="#3a414b" stroke-width="2"/>
+      <rect x="9" y="-6" width="11" height="12" rx="2" fill="#ff8a1e"/>
+    </g>
+
+    <rect x="450" y="252" width="12" height="152" rx="6" fill="#04060a" stroke="#000000" stroke-width="2"/>
+    <rect x="441" y="300" width="30" height="26" rx="5" fill="url(#lg-base)" stroke="#05070a" stroke-width="2"/>
+    <line x1="447" y1="313" x2="465" y2="313" stroke="#3fe4ff" stroke-width="2.5" stroke-linecap="round"/>
   </g>
 
   <text x="304" y="170" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="92" font-weight="800"

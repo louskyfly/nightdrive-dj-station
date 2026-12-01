@@ -50,6 +50,13 @@ export class Deck {
     this.loading = false;
     this.echoOn = false;
 
+    this.liveMode = false;
+    this.liveStream = null;
+    this.liveNode = null;
+    this.liveLabel = '';
+    this._liveHistory = new Array(180).fill(0);
+    this._liveBuf = null;
+
     this._buildAudio();
     this._cacheEls();
     this._wire();
@@ -285,6 +292,7 @@ export class Deck {
   /* ------------------------- chargement ----------------------- */
 
   async loadBuffer(buffer, meta = {}) {
+    if (this.liveMode) this.releaseLive();
     this.stop();
     this.buffer = buffer;
     this.duration = buffer.duration;
@@ -342,6 +350,87 @@ export class Deck {
 
   /* ------------------------- transport ------------------------ */
 
+  async startLive(stream, label = 'SOURCE') {
+    if (!stream) return false;
+    this.pause();
+    this.releaseLive();
+    this.liveStream = stream;
+    this.liveLabel = label;
+    this.liveMode = true;
+    this._liveBuf = new Float32Array(this.analyser.fftSize);
+    this.liveNode = this.ctx.createMediaStreamSource(stream);
+    this.liveNode.connect(this.in);
+
+    this.root.classList.add('live');
+    this.el.source.textContent = 'LIVE';
+    this.el.title.textContent = 'ENTRÉE LIVE · ' + String(label).toUpperCase();
+    this.el.key.textContent = '—';
+    this.el.bpm.textContent = '—';
+    this.el.time.textContent = 'LIVE';
+    this.el.remain.textContent = '∞';
+    this.el.progress.style.width = '0%';
+    this.el.cursor.style.left = '0%';
+    this.el.platter.style.transform = 'rotate(0deg)';
+    this.el.flagCue.classList.remove('on');
+    this.el.flagLoop.classList.remove('on');
+    this.el.flagLoop.textContent = 'LOOP';
+
+    for (const track of stream.getTracks()) {
+      track.addEventListener('ended', () => {
+        if (this.liveStream === stream) {
+          this.releaseLive();
+          this.notify('Entrée live arrêtée', 'ok');
+        }
+      });
+    }
+    this.drawLcd();
+    this.drawOverview();
+    this.onLiveChange?.('start', label);
+    return true;
+  }
+
+  releaseLive() {
+    if (!this.liveMode && !this.liveStream) return;
+    const stream = this.liveStream;
+    this.liveStream = null;
+    if (this.liveNode) {
+      try {
+        this.liveNode.disconnect();
+      } catch {}
+      this.liveNode = null;
+    }
+    if (stream) {
+      for (const track of stream.getTracks()) {
+        try {
+          track.stop();
+        } catch {}
+      }
+    }
+    this.liveMode = false;
+    this.root.classList.remove('live');
+    this.el.source.textContent = 'USB · LOCAL';
+    this.el.flagLoop.classList.remove('on');
+    this.el.flagLoop.textContent = 'LOOP';
+    if (this.buffer) {
+      this.el.title.textContent = this.name + (this.artist ? ' · ' + this.artist : '');
+      this.el.bpm.textContent = this.bpm ? this.effectiveBpm.toFixed(1) : '—';
+      this.el.key.textContent = this.key;
+      this.el.time.textContent = fmtTime(this.position);
+      this.el.remain.textContent = '-' + fmtTime(Math.max(0, this.duration - this.position));
+      this.el.progress.style.width = (clamp(this.position / this.duration, 0, 1) * 100).toFixed(2) + '%';
+    } else {
+      this.el.title.textContent = 'AUCUNE PISTE CHARGÉE';
+      this.el.key.textContent = '—';
+      this.el.bpm.textContent = '—';
+      this.el.time.textContent = '0:00';
+      this.el.remain.textContent = '-0:00';
+      this.el.progress.style.width = '0%';
+    }
+    this.drawLcd();
+    this.drawOverview();
+    this.onLiveChange?.('stop');
+  }
+
   get position() {
     if (!this.buffer) return 0;
     if (this.playing) {
@@ -387,6 +476,10 @@ export class Deck {
   }
 
   play() {
+    if (this.liveMode) {
+      this.notify('Entrée live : mixe avec les faders, l\'EQ et le filtre', 'ok');
+      return false;
+    }
     if (!this.buffer) {
       this.notify('Chargez une piste sur ce deck', 'err');
       return false;
@@ -423,7 +516,7 @@ export class Deck {
   }
 
   seek(t) {
-    if (!this.buffer) return;
+    if (!this.buffer || this.liveMode) return;
     const was = this.playing;
     this._anchorPos = clamp(t, 0, this.duration);
     this._anchorTime = this.ctx.currentTime;
@@ -436,6 +529,10 @@ export class Deck {
   }
 
   cue() {
+    if (this.liveMode) {
+      this.notify('Entrée live : pas de point de repère', 'ok');
+      return;
+    }
     if (!this.buffer) {
       this.notify('Chargez une piste sur ce deck', 'err');
       return;
@@ -519,7 +616,7 @@ export class Deck {
   /* --------------------------- loops -------------------------- */
 
   setLoopIn() {
-    if (!this.buffer) return;
+    if (!this.buffer || this.liveMode) return;
     this.loop.start = this.position;
     if (this.loop.end > this.loop.start + 0.05) {
       this.loop.active = true;
@@ -530,7 +627,7 @@ export class Deck {
   }
 
   setLoopOut() {
-    if (!this.buffer) return;
+    if (!this.buffer || this.liveMode) return;
     const t = this.position;
     if (t <= this.loop.start + 0.05) {
       this.notify('Point de boucle trop court', 'err');
@@ -544,7 +641,7 @@ export class Deck {
   }
 
   autoLoop(beats) {
-    if (!this.buffer) return;
+    if (!this.buffer || this.liveMode) return;
     const bpm = this.bpm || 120;
     const start = this.position;
     const len = (beats * 60) / bpm;
@@ -569,7 +666,7 @@ export class Deck {
   /* ------------------------- hot cues ------------------------- */
 
   hotCue(i) {
-    if (!this.buffer) return;
+    if (!this.buffer || this.liveMode) return;
     if (this.hotCues[i] == null) {
       this.hotCues[i] = this.position;
       this._updatePads();
@@ -600,7 +697,7 @@ export class Deck {
   /* --------------------------- jog ---------------------------- */
 
   _jogDown(ev) {
-    if (!this.buffer) return;
+    if (!this.buffer || this.liveMode) return;
     ev.preventDefault();
     this._jogDrag = { x: ev.clientX, moved: false, wasPlaying: this.playing, lastGrain: 0 };
     this.el.jog.setPointerCapture(ev.pointerId);
@@ -693,6 +790,12 @@ export class Deck {
     const h = cv.height / dpr;
     c.setTransform(dpr, 0, 0, dpr, 0, 0);
     c.clearRect(0, 0, w, h);
+
+    if (this.liveMode) {
+      this._drawLiveOverview(c, w, h);
+      return;
+    }
+
     if (!this.buffer || !this.peaks) {
       c.strokeStyle = 'rgba(63, 228, 255, .10)';
       c.lineWidth = 1;
@@ -778,6 +881,11 @@ export class Deck {
     c.setTransform(dpr, 0, 0, dpr, 0, 0);
     c.clearRect(0, 0, w, h);
 
+    if (this.liveMode) {
+      this._drawLiveLcd(c, w, h);
+      return;
+    }
+
     if (!this.buffer || !this.peaks) {
       c.fillStyle = 'rgba(143, 246, 255, .35)';
       c.font = '9px "Cascadia Mono", monospace';
@@ -824,9 +932,76 @@ export class Deck {
     c.fillRect(px - 6, 0, 12, h);
   }
 
+  _drawLiveLcd(c, w, h) {
+    const buf = this._liveBuf || (this._liveBuf = new Float32Array(this.analyser.fftSize));
+    this.analyser.getFloatTimeDomainData(buf);
+    const n = buf.length;
+    const mid = h / 2;
+
+    c.strokeStyle = 'rgba(143, 246, 255, .12)';
+    c.lineWidth = 1;
+    c.beginPath();
+    c.moveTo(0, mid);
+    c.lineTo(w, mid);
+    c.stroke();
+
+    c.strokeStyle = 'rgba(170, 252, 255, .95)';
+    c.lineWidth = 1.4;
+    c.beginPath();
+    for (let x = 0; x < w; x++) {
+      const v = buf[Math.floor((x / w) * n)] || 0;
+      const y = mid - clamp(v * 2.4, -1, 1) * h * 0.44;
+      if (x === 0) c.moveTo(x, y);
+      else c.lineTo(x, y);
+    }
+    c.stroke();
+
+    // niveau
+    const barW = 3;
+    c.fillStyle = 'rgba(143, 246, 255, .12)';
+    c.fillRect(w - 10, 6, barW + 2, h - 12);
+    c.fillStyle = 'rgba(255, 138, 30, .9)';
+    const bh = (h - 14) * clamp(this.level, 0, 1);
+    c.fillRect(w - 10, h - 7 - bh, barW + 2, bh);
+
+    c.fillStyle = 'rgba(143, 246, 255, .55)';
+    c.font = '8px "Cascadia Mono", monospace';
+    c.textAlign = 'left';
+    c.fillText('LIVE INPUT', 8, 12);
+  }
+
+  _drawLiveOverview(c, w, h) {
+    const hist = this._liveHistory;
+    const n = hist.length;
+    const bw = w / n;
+    const mid = h / 2;
+    const grad = c.createLinearGradient(0, 0, 0, h);
+    grad.addColorStop(0, '#8ff6ff');
+    grad.addColorStop(0.5, '#3fe4ff');
+    grad.addColorStop(1, '#0f6f7e');
+    c.fillStyle = grad;
+    let peak = 0;
+    for (let i = 0; i < n; i++) {
+      const amp = hist[i] * h * 0.46;
+      if (hist[i] > peak) peak = hist[i];
+      c.fillRect(i * bw, mid - amp, Math.max(1, bw * 0.72), amp * 2);
+    }
+    c.fillStyle = 'rgba(143, 246, 255, .35)';
+    c.font = '8px "Cascadia Mono", monospace';
+    c.textAlign = 'right';
+    c.fillText('LIVE · ' + String(this.liveLabel || '').toUpperCase(), w - 8, 11);
+  }
+
   /* ------------------------- frame tick ----------------------- */
 
   tick(dt) {
+    this._updateLevel(dt);
+
+    if (this.liveMode) {
+      this._tickLive();
+      return;
+    }
+
     if (!this.buffer) {
       this.el.bpm.textContent = '—';
       this.el.time.textContent = '0:00';
@@ -867,7 +1042,15 @@ export class Deck {
     const angle = (pos * (33.333 / 60)) * 360;
     this.el.platter.style.transform = `rotate(${(angle % 360).toFixed(2)}deg)`;
 
-    // niveau
+    if (this._frameCount === undefined) this._frameCount = 0;
+    this._frameCount++;
+    if (this._frameCount % 2 === 0) {
+      this.drawLcd();
+      this.drawOverview();
+    }
+  }
+
+  _updateLevel(dt) {
     this.analyser.getFloatTimeDomainData(this._timeData);
     let sum = 0;
     for (let i = 0; i < this._timeData.length; i += 4) {
@@ -880,9 +1063,16 @@ export class Deck {
     this.level = Math.max(target, this.level * 0.86);
     if (this.level > this.peakHold) this.peakHold = this.level;
     else this.peakHold = Math.max(0, this.peakHold - dt * 0.55);
+  }
 
-    if (this._frameCount === undefined) this._frameCount = 0;
-    this._frameCount++;
+  _tickLive() {
+    this.el.bpm.textContent = '—';
+    this.el.time.textContent = 'LIVE';
+    this.el.remain.textContent = '∞';
+    this.el.progress.style.width = (clamp(this.level, 0, 1) * 100).toFixed(1) + '%';
+    this._liveHistory.push(this.level);
+    while (this._liveHistory.length > 180) this._liveHistory.shift();
+    this._frameCount = (this._frameCount || 0) + 1;
     if (this._frameCount % 2 === 0) {
       this.drawLcd();
       this.drawOverview();

@@ -9,8 +9,10 @@ Application locale (un seul fichier à lancer) avec deux modules :
 ![Mur d'images](media/wall.jpg)
 
 > Démo en ligne (GitHub Pages) : **https://louskyfly.github.io/nightdrive-dj-station/**
-> La table de mixage et l'éditeur du mur fonctionnent directement. La diffusion vers d'autres
-> appareils (QR + synchro en direct) a besoin du serveur local : clonez le dépôt et lancez `start.bat`.
+> La table de mixage et l'éditeur du mur fonctionnent directement, y compris la capture audio
+> d'un onglet (Chrome / Edge). La diffusion vers d'autres appareils (QR + synchro en direct) a
+> besoin du serveur local : clonez le dépôt et lancez `start.bat`.
+> Pour Spotify en ligne, ajoutez l'URL Pages dans les *Redirect URIs* de votre app Spotify.
 
 ---
 
@@ -67,6 +69,37 @@ Formats décodés par le navigateur : MP3, WAV, M4A/AAC, OGG, FLAC (selon naviga
 Raccourcis : `Espace` = play/pause deck A · `Entrée` = cue deck A · `Maj + ↑` = play/pause deck B.
 
 Le BPM est détecté automatiquement à partir de l'audio (analyse d'onsets). Le key affiché est indicatif/décoratif.
+
+### Mixer le son de l'ordinateur (navigateur, Spotify desktop…)
+
+Bouton **Sources** (en haut) → onglet **Entrée live**.
+
+1. Choisis le **Deck A ou B** qui doit accueillir le son.
+2. **Choisir un onglet / écran** : dans la fenêtre de partage, sélectionne l'onglet qui joue la musique
+   et coche **« Partager l'audio de l'onglet »**.
+   Pour une application (Spotify desktop, lecteur…), choisis **Écran entier** + **« Partager le son du système »**.
+3. Le deck passe en **LIVE** : le son traverse le TRIM, l'EQ, le filtre, le fader et le crossfader.
+   Les contrôles de piste (jog, tempo, pads) sont désactivés, le VU et l'oscilloscope restent actifs.
+4. **Arrêter** coupe la capture et rend le deck normal.
+
+**Important** : ne capture pas le son du système si Nightdrive joue sur les mêmes enceintes, sinon le son
+capturé repart en boucle. La capture d'un **onglet** (Spotify Web, YouTube, Deezer…) est la plus sûre.
+La capture audio exige une page en `localhost` ou en HTTPS (Chrome / Edge). Un **micro** est aussi disponible.
+
+### Spotify
+
+Bouton **Sources** → onglet **Spotify**.
+
+1. Crée une application sur https://developer.spotify.com/dashboard (**Create app**).
+2. Dans *Redirect URIs*, ajoute exactement l'URL affichée (ex. `http://localhost:3100/`).
+   Sur la démo GitHub Pages, ajoute `https://louskyfly.github.io/nightdrive-dj-station/`.
+3. Dans *Users*, ajoute ton compte Spotify, puis copie le **Client ID** dans l'app.
+4. **Connecter Spotify** → autorise l'accès. L'app affiche le morceau en cours, l'appareil actif et permet
+   lecture/pause, précédent, suivant.
+
+Le contrôle de lecture nécessite **Spotify Premium** (limite de l'API Spotify). L'app ne reçoit pas le flux
+audio : pour **mixer** la musique Spotify, utilise la capture d'onglet / du système ci-dessus — c'est le bouton
+« Capturer l'audio Spotify ».
 
 ---
 

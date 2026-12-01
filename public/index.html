@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Nightdrive — DJ Station</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='28' fill='%230b0d10' stroke='%23ff7a18' stroke-width='4'/%3E%3Ccircle cx='32' cy='32' r='6' fill='%23ff7a18'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<div class="app" id="app">
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark"><span></span></div>
+      <div class="brand-txt">
+        <b>NIGHTDRIVE</b>
+        <small>DJ STATION</small>
+      </div>
+    </div>
+
+    <nav class="tabs" role="tablist" aria-label="Sections">
+      <button class="tab" data-tab="booth" role="tab" aria-selected="true">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2"/></svg>
+        Table de mixage
+      </button>
+      <button class="tab" data-tab="wall" role="tab" aria-selected="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="8" height="7" rx="1"/><rect x="13" y="4" width="8" height="7" rx="1"/><rect x="3" y="13" width="8" height="7" rx="1"/><rect x="13" y="13" width="8" height="7" rx="1"/></svg>
+        Mur d'images
+      </button>
+    </nav>
+
+    <div class="top-actions">
+      <div class="top-meter" title="Niveau master">
+        <i style="--v:0"></i><i style="--v:0"></i>
+      </div>
+      <button class="btn ghost" id="btnLibrary">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18V6M9 18V9M14 18V4M19 18v-7"/></svg>
+        Bibliothèque
+      </button>
+      <button class="btn icon" id="btnHelp" title="Aide">?</button>
+    </div>
+  </header>
+
+  <main class="main">
+
+    <!-- ============================== BOOTH ============================== -->
+    <section class="view" id="view-booth">
+
+      <div class="booth-wrap">
+        <div class="booth" id="booth">
+          <div class="deck-slot" data-deck="A"></div>
+
+          <div class="mixer unit" id="mixer">
+            <i class="screw s1"></i><i class="screw s2"></i><i class="screw s3"></i><i class="screw s4"></i>
+
+            <div class="mixer-head">
+              <span class="mixer-model">DJM · 4CH</span>
+              <b>MIXER</b>
+              <span class="mixer-serial">S/N 00842</span>
+            </div>
+
+            <div class="mixer-body">
+              <div class="strip" data-ch="A">
+                <div class="strip-tag">CH <b>A</b></div>
+                <div class="knob-row">
+                  <label>TRIM</label>
+                  <div class="knob" data-knob="trim" data-val="0.5" tabindex="0" role="slider" aria-label="Trim canal A">
+                    <div class="knob-body"><i></i></div>
+                    <small class="knob-val">0</small>
+                  </div>
+                </div>
+                <div class="eq">
+                  <div class="knob-row">
+                    <label>HI</label>
+                    <div class="knob sm" data-knob="hi" data-val="0.5" tabindex="0" role="slider" aria-label="Aigus canal A">
+                      <div class="knob-body"><i></i></div><small class="knob-val">0</small>
+                    </div>
+                  </div>
+                  <div class="knob-row">
+                    <label>MID</label>
+                    <div class="knob sm" data-knob="mid" data-val="0.5" tabindex="0" role="slider" aria-label="Médiums canal A">
+                      <div class="knob-body"><i></i></div><small class="knob-val">0</small>
+                    </div>
+                  </div>
+                  <div class="knob-row">
+                    <label>LOW</label>
+                    <div class="knob sm" data-knob="low" data-val="0.5" tabindex="0" role="slider" aria-label="Basses canal A">
+                      <div class="knob-body"><i></i></div><small class="knob-val">0</small>
+                    </div>
+                  </div>
+                </div>
+                <div class="knob-row color-row">
+                  <label>COLOR</label>
+                  <div class="knob" data-knob="color" data-val="0.5" tabindex="0" role="slider" aria-label="Filtre couleur canal A">
+                    <div class="knob-body"><i></i></div><small class="knob-val">0</small>
+                  </div>
+                </div>
+                <button class="btn fx" data-fx="A">ECHO</button>
+                <button class="btn pfl" data-pfl="A">PFL</button>
+                <div class="fader-col">
+                  <div class="ch-meter"><i class="m-l"></i><i class="m-r"></i></div>
+                  <div class="vfader" data-fader="chA" data-val="0.8" tabindex="0" role="slider" aria-label="Fader canal A">
+                    <div class="vfader-track"><span class="tick t1"></span><span class="tick t2"></span><span class="tick t3"></span><span class="tick t4"></span><span class="tick t5"></span></div>
+                    <div class="vfader-cap"></div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="master">
+                <div class="master-meter" aria-hidden="true">
+                  <div class="vm"><i id="masterL"></i></div>
+                  <div class="vm"><i id="masterR"></i></div>
+                  <div class="vm-scale"><span>0</span><span>-6</span><span>-12</span><span>-24</span><span>-48</span></div>
+                </div>
+                <div class="knob-row">
+                  <label>MASTER</label>
+                  <div class="knob lg" data-knob="master" data-val="0.75" tabindex="0" role="slider" aria-label="Volume master">
+                    <div class="knob-body"><i></i></div><small class="knob-val">-6</small>
+                  </div>
+                </div>
+                <div class="knob-row">
+                  <label>PHONES</label>
+                  <div class="knob sm" data-knob="phones" data-val="0.6" tabindex="0" role="slider" aria-label="Volume casque">
+                    <div class="knob-body"><i></i></div><small class="knob-val">-9</small>
+                  </div>
+                </div>
+                <div class="knob-row">
+                  <label>FILTER</label>
+                  <div class="knob" data-knob="masterFilter" data-val="0.5" tabindex="0" role="slider" aria-label="Filtre master">
+                    <div class="knob-body"><i></i></div><small class="knob-val">OFF</small>
+                  </div>
+                </div>
+                <div class="limit-led" id="limitLed"><i></i>LIMIT</div>
+                <div class="master-btns">
+                  <button class="btn tiny" id="btnDemo" title="Générer deux pistes de démo">DÉMO</button>
+                  <button class="btn tiny" id="btnStopAll" title="Tout arrêter">STOP</button>
+                </div>
+                <div class="pt-fx">
+                  <small>BEAT FX</small>
+                  <div class="beat-row">
+                    <button type="button" class="beat-btn" data-beat="0.25">1/4</button>
+                    <button type="button" class="beat-btn" data-beat="0.5">1/2</button>
+                    <button type="button" class="beat-btn on" data-beat="0.75">3/4</button>
+                    <button type="button" class="beat-btn" data-beat="1">1</button>
+                  </div>
+                </div>
+                <div class="master-badge">96 kHz · 32 bit</div>
+              </div>
+
+              <div class="strip" data-ch="B">
+                <div class="strip-tag">CH <b>B</b></div>
+                <div class="knob-row">
+                  <label>TRIM</label>
+                  <div class="knob" data-knob="trim" data-val="0.5" tabindex="0" role="slider" aria-label="Trim canal B">
+                    <div class="knob-body"><i></i></div><small class="knob-val">0</small>
+                  </div>
+                </div>
+                <div class="eq">
+                  <div class="knob-row">
+                    <label>HI</label>
+                    <div class="knob sm" data-knob="hi" data-val="0.5" tabindex="0" role="slider" aria-label="Aigus canal B">
+                      <div class="knob-body"><i></i></div><small class="knob-val">0</small>
+                    </div>
+                  </div>
+                  <div class="knob-row">
+                    <label>MID</label>
+                    <div class="knob sm" data-knob="mid" data-val="0.5" tabindex="0" role="slider" aria-label="Médiums canal B">
+                      <div class="knob-body"><i></i></div><small class="knob-val">0</small>
+                    </div>
+                  </div>
+                  <div class="knob-row">
+                    <label>LOW</label>
+                    <div class="knob sm" data-knob="low" data-val="0.5" tabindex="0" role="slider" aria-label="Basses canal B">
+                      <div class="knob-body"><i></i></div><small class="knob-val">0</small>
+                    </div>
+                  </div>
+                </div>
+                <div class="knob-row color-row">
+                  <label>COLOR</label>
+                  <div class="knob" data-knob="color" data-val="0.5" tabindex="0" role="slider" aria-label="Filtre couleur canal B">
+                    <div class="knob-body"><i></i></div><small class="knob-val">0</small>
+                  </div>
+                </div>
+                <button class="btn fx" data-fx="B">ECHO</button>
+                <button class="btn pfl" data-pfl="B">PFL</button>
+                <div class="fader-col">
+                  <div class="ch-meter"><i class="m-l"></i><i class="m-r"></i></div>
+                  <div class="vfader" data-fader="chB" data-val="0.8" tabindex="0" role="slider" aria-label="Fader canal B">
+                    <div class="vfader-track"><span class="tick t1"></span><span class="tick t2"></span><span class="tick t3"></span><span class="tick t4"></span><span class="tick t5"></span></div>
+                    <div class="vfader-cap"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="cross">
+              <div class="cross-head"><span>A</span><b>CROSSFADER</b><span>B</span></div>
+              <div class="hfader" data-fader="cross" data-val="0.5" tabindex="0" role="slider" aria-label="Crossfader">
+                <div class="hfader-track"><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+                <div class="hfader-cap"><i></i></div>
+              </div>
+              <div class="cross-curve">
+                <button class="btn tiny" data-curve="smooth">SMOOTH</button>
+                <button class="btn tiny" data-curve="sharp">SHARP</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="deck-slot" data-deck="B"></div>
+        </div>
+      </div>
+
+      <div class="booth-hint">
+        <span><kbd>Glisser</kbd> un fichier audio sur un deck</span>
+        <span><kbd>Espace</kbd> play/pause deck A</span>
+        <span><kbd>Entrée</kbd> cue deck A</span>
+        <span><kbd>Clic</kbd> sur la waveform pour naviguer</span>
+      </div>
+
+      <div class="library-drawer" id="library" aria-hidden="true">
+        <div class="lib-head">
+          <b>Bibliothèque</b>
+          <div class="lib-path" id="libPath">music/</div>
+          <div class="lib-tools">
+            <button class="btn tiny" id="btnRescan">Rescanner</button>
+            <button class="btn icon" id="btnCloseLib">×</button>
+          </div>
+        </div>
+        <div class="lib-body" id="libBody"></div>
+      </div>
+    </section>
+
+    <!-- ============================== WALL ============================== -->
+    <section class="view hidden" id="view-wall">
+      <div class="wall-app">
+        <aside class="wall-side">
+          <div class="side-block">
+            <h3>Image source</h3>
+            <div class="drop" id="wallDrop">
+              <img id="wallThumb" alt="" hidden>
+              <div class="drop-hint" id="wallDropHint">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.6"/><path d="M21 15l-5-5L5 21"/></svg>
+                <b>Déposer une image</b>
+                <small>JPG · PNG · WEBP · GIF</small>
+              </div>
+              <button class="btn" id="wallPick" type="button">Choisir un fichier</button>
+              <button class="btn ghost tiny" id="wallDemo" type="button">Visuel de démo</button>
+              <input type="file" id="wallFile" accept="image/*" hidden>
+            </div>
+          </div>
+
+          <div class="side-block">
+            <h3>Scène</h3>
+            <label class="field">
+              <span>Format du mur</span>
+              <select id="wallAspect">
+                <option value="1.7778">16:9 — paysage</option>
+                <option value="2.3704">21:9 — cinéma</option>
+                <option value="3.5556">32:9 — ultra large</option>
+                <option value="3">3:1 — bandeau</option>
+                <option value="1.3333">4:3 — classique</option>
+                <option value="1">1:1 — carré</option>
+                <option value="0.5625">9:16 — portrait</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>Cadrage de l'image</span>
+              <select id="wallFit">
+                <option value="cover">Remplir (recadre)</option>
+                <option value="contain">Contenir (bandes)</option>
+              </select>
+            </label>
+            <div class="field">
+              <span>Répartition</span>
+              <div class="segmented" id="wallMode">
+                <button type="button" data-mode="split" aria-pressed="true">Découpe</button>
+                <button type="button" data-mode="same" aria-pressed="false">Dupliquée</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="side-block">
+            <h3>Appareils <span class="count" id="deviceCount">0</span></h3>
+            <div class="add-row">
+              <button class="btn" type="button" data-add="ipad">+ iPad</button>
+              <button class="btn" type="button" data-add="phone">+ Téléphone</button>
+              <button class="btn" type="button" data-add="screen">+ Écran</button>
+            </div>
+            <div class="layout-row">
+              <button class="btn tiny" type="button" data-layout="row">Rangée</button>
+              <button class="btn tiny" type="button" data-layout="grid">Grille</button>
+              <button class="btn tiny" type="button" data-layout="column">Colonne</button>
+              <button class="btn tiny" type="button" data-layout="spread">Mosaïque</button>
+            </div>
+            <div class="device-list" id="deviceList"></div>
+          </div>
+        </aside>
+
+        <main class="wall-main">
+          <div class="wall-toolbar">
+            <div class="wall-info">
+              <b>Vue scène</b>
+              <span id="wallHint">Glissez les écrans, redimensionnez avec la poignée.</span>
+            </div>
+            <div class="wall-actions">
+              <button class="btn" type="button" id="wallOpenAll">Ouvrir les aperçus</button>
+              <button class="btn" type="button" id="wallFull">Plein écran</button>
+            </div>
+          </div>
+
+          <div class="stage" id="stage">
+            <div class="wall-frame" id="wallFrame">
+              <div class="wall-bg" id="wallBg"></div>
+              <div class="tiles" id="tiles"></div>
+              <div class="wall-empty" id="wallEmpty">
+                <b>Aucune image</b>
+                <span>Ajoutez une image puis des appareils pour composer le mur.</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="preview-strip" id="previewStrip"></div>
+        </main>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- ============================ DECK TEMPLATE ============================ -->
+<template id="deckTemplate">
+  <section class="deck unit">
+    <i class="screw s1"></i><i class="screw s2"></i><i class="screw s3"></i><i class="screw s4"></i>
+
+    <div class="deck-head">
+      <div class="deck-id"><i class="pwr"></i>DECK <b class="js-letter">A</b></div>
+      <div class="deck-head-tools">
+        <span class="deck-model">CDJ-3000</span>
+        <button class="btn ghost js-load" type="button">CHARGER</button>
+      </div>
+    </div>
+
+    <div class="lcd">
+      <div class="lcd-glare"></div>
+      <div class="lcd-scan"></div>
+      <div class="lcd-top">
+        <span class="js-source">USB · LOCAL</span>
+        <span class="lcd-flags">
+          <i class="flag js-flag-loop">LOOP</i>
+          <i class="flag js-flag-cue">CUE</i>
+          <i class="flag js-flag-master">MASTER</i>
+        </span>
+      </div>
+      <div class="lcd-title js-title">AUCUNE PISTE CHARGÉE</div>
+      <canvas class="lcd-wave js-lcd-wave"></canvas>
+      <div class="lcd-grid">
+        <div class="lg"><small>BPM</small><b class="js-bpm">—</b></div>
+        <div class="lg big"><small>TEMPS</small><b class="js-time">0:00</b></div>
+        <div class="lg"><small>RESTE</small><b class="js-remain">-0:00</b></div>
+        <div class="lg"><small>KEY</small><b class="js-key">—</b></div>
+        <div class="lg"><small>PITCH</small><b class="js-pitch">0.0%</b></div>
+      </div>
+      <div class="lcd-bar"><i class="js-progress"></i></div>
+    </div>
+
+    <div class="deck-main">
+      <div class="transport">
+        <div class="tp-btns">
+          <button class="pad-btn cue js-cue" type="button" title="Cue">CUE</button>
+          <button class="pad-btn play js-play" type="button" title="Lecture / pause"><i></i></button>
+        </div>
+        <div class="minirow">
+          <button class="btn tiny js-sync" type="button">SYNC</button>
+          <button class="btn tiny js-master" type="button">MASTER</button>
+        </div>
+        <div class="looprow">
+          <button class="btn tiny js-loopin" type="button">IN</button>
+          <button class="btn tiny js-loopout" type="button">OUT</button>
+          <button class="btn tiny js-loopauto" type="button">4 BEAT</button>
+          <button class="btn tiny js-reloop" type="button">RELOOP</button>
+        </div>
+      </div>
+
+      <div class="jog-wrap">
+        <div class="jog js-jog">
+          <div class="jog-ring">
+            <span class="jog-dot"></span>
+          </div>
+          <div class="jog-platter js-platter">
+            <div class="platter-grooves"></div>
+            <div class="platter-marker"></div>
+            <div class="jog-hub">
+              <span class="hub-label">VINYL</span>
+              <span class="hub-sub">JOG</span>
+            </div>
+          </div>
+          <div class="jog-glow"></div>
+        </div>
+      </div>
+
+      <div class="tempo">
+        <div class="tempo-head"><span>TEMPO</span><b class="js-tempo-read">0.0%</b></div>
+        <div class="tempo-body">
+          <div class="tempo-scale"><span>+</span><span>0</span><span>−</span></div>
+          <div class="vfader js-tempo-fader" data-fader="tempo" data-val="0.5" tabindex="0" role="slider" aria-label="Tempo">
+            <div class="vfader-track"><span class="tick t1"></span><span class="tick t2"></span><span class="tick t3"></span><span class="tick t4"></span><span class="tick t5"></span><span class="tick t6"></span><span class="tick t7"></span><span class="tick t8"></span><span class="tick t9"></span></div>
+            <div class="vfader-cap"></div>
+          </div>
+        </div>
+        <div class="range-btns">
+          <button type="button" data-range="6" class="on">±6</button>
+          <button type="button" data-range="10">±10</button>
+          <button type="button" data-range="16">±16</button>
+          <button type="button" data-range="50">WIDE</button>
+        </div>
+        <div class="bend-row">
+          <button class="btn tiny" type="button" data-bend="-1">−</button>
+          <button class="btn tiny" type="button" data-bend="1">+</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="pads">
+      <div class="pad-group">
+        <small>HOT CUE</small>
+        <div class="pad-grid">
+          <button class="pad hot" type="button" data-hot="0"><i>A</i></button>
+          <button class="pad hot" type="button" data-hot="1"><i>B</i></button>
+          <button class="pad hot" type="button" data-hot="2"><i>C</i></button>
+          <button class="pad hot" type="button" data-hot="3"><i>D</i></button>
+        </div>
+      </div>
+      <div class="pad-group">
+        <small>LOOP</small>
+        <div class="pad-grid">
+          <button class="pad loop" type="button" data-loop="0.5"><i>1/2</i></button>
+          <button class="pad loop" type="button" data-loop="1"><i>1</i></button>
+          <button class="pad loop" type="button" data-loop="2"><i>2</i></button>
+          <button class="pad loop" type="button" data-loop="4"><i>4</i></button>
+        </div>
+      </div>
+    </div>
+
+    <div class="waveover js-waveover">
+      <canvas class="js-overview"></canvas>
+      <div class="wave-cursor js-cursor"></div>
+      <div class="wave-hint js-wave-hint">glisser pour naviguer</div>
+    </div>
+  </section>
+</template>
+
+<!-- ============================== QR MODAL ============================== -->
+<div class="modal hidden" id="qrModal" role="dialog" aria-modal="true">
+  <div class="modal-card qr-card">
+    <button class="btn icon modal-close" data-close>×</button>
+    <h2 id="qrTitle">Ouvrir sur l'appareil</h2>
+    <p class="modal-sub">Scannez avec l'appareil photo de l'appareil, sur le même réseau Wi-Fi.</p>
+    <div class="qr-holder"><canvas id="qrCanvas" width="260" height="260"></canvas></div>
+    <div class="qr-url" id="qrUrl"></div>
+    <div class="qr-actions">
+      <button class="btn" id="qrCopy">Copier le lien</button>
+      <button class="btn ghost" id="qrOpen">Ouvrir ici</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============================== HELP ============================== -->
+<div class="modal hidden" id="helpModal" role="dialog" aria-modal="true">
+  <div class="modal-card">
+    <button class="btn icon modal-close" data-close>×</button>
+    <h2>Mode d'emploi</h2>
+    <div class="help-grid">
+      <div>
+        <h4>Table de mixage</h4>
+        <ul>
+          <li><b>Charger</b> : bouton CHARGER, glisser-déposer un fichier, ou Bibliothèque (dossier <code>music/</code>).</li>
+          <li><b>Jog</b> : glisser pour gratter. Au repos il fait avancer/recule la piste.</li>
+          <li><b>Tempo</b> : fader de vitesse, ±6 / ±10 / ±16 / WIDE.</li>
+          <li><b>SYNC</b> : cale la vitesse sur l'autre deck. <b>MASTER</b> : deck de référence.</li>
+          <li><b>EQ / COLOR</b> : HI, MID, LOW et filtre passe-bas → passe-haut.</li>
+          <li><b>PFL</b> : écoute du canal indépendamment du crossfader. <b>ECHO</b> + Beat FX pour le delay.</li>
+          <li><b>MASTER</b> : volume, filtre master et limiteur.</li>
+          <li><b>Pads</b> : hot cues A–D, boucles 1/2, 1, 2, 4 temps.</li>
+          <li><b>Raccourcis</b> : Espace (deck A), Entrée (cue A), clic waveform.</li>
+        </ul>
+      </div>
+      <div>
+        <h4>Mur d'images</h4>
+        <ul>
+          <li>Ajoutez une image, puis des appareils (iPad, téléphone, écran).</li>
+          <li>Chaque appareil occupe une zone : l'image est découpée et chaque écran affiche sa partie.</li>
+          <li>Glissez une tuile pour la déplacer, la poignée en bas à droite pour la redimensionner.</li>
+          <li>Ouvrez <b>QR</b> pour afficher l'écran sur un vrai appareil du réseau Wi-Fi.</li>
+          <li><b>Dupliquée</b> affiche l'image entière sur tous les appareils.</li>
+        </ul>
+        <p class="help-note">Le serveur doit tourner pour le multi-appareils : <code>start.bat</code>.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="drop-overlay" id="dropOverlay"><span>Déposer sur un deck</span></div>
+<div class="toasts" id="toasts"></div>
+
+<input type="file" id="fileA" accept="audio/*" hidden>
+<input type="file" id="fileB" accept="audio/*" hidden>
+
+<script src="vendor/qrcode.js"></script>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

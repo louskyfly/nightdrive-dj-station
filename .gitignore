@@ -1,0 +1,8 @@
+node_modules/
+data/*
+!data/.gitkeep
+music/*
+!music/LISEZ-MOI.txt
+*.log
+.DS_Store
+Thumbs.db

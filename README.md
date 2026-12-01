@@ -1,0 +1,122 @@
+# Nightdrive — DJ Station
+
+Application locale (un seul fichier à lancer) avec deux modules :
+
+1. **Table de mixage** — deux decks CDJ + mixer, réellement fonctionnels (audio Web Audio API).
+2. **Mur d'images** — découpe une image sur plusieurs appareils (iPad / téléphones / écrans) connectés au même Wi-Fi.
+
+![Table de mixage](media/booth.jpg)
+![Mur d'images](media/wall.jpg)
+
+> Démo en ligne (GitHub Pages) : **https://louskyfly.github.io/nightdrive-dj-station/**
+> La table de mixage et l'éditeur du mur fonctionnent directement. La diffusion vers d'autres
+> appareils (QR + synchro en direct) a besoin du serveur local : clonez le dépôt et lancez `start.bat`.
+
+---
+
+## Lancer
+
+Double-cliquez sur **`start.bat`**.
+
+Le navigateur s'ouvre sur `http://localhost:3000`. La fenêtre noire (console) doit rester ouverte : c'est le serveur.
+Pour arrêter, fermez la fenêtre ou faites `Ctrl + C`.
+
+> En ligne de commande : `npm start` (ou `node server.js --open`).
+
+> Node.js est requis (https://nodejs.org). Aucune dépendance à installer.
+
+---
+
+## 1. Table de mixage
+
+### Charger de la musique
+
+- Bouton **CHARGER** sur un deck → choisir un fichier.
+- **Glisser-déposer** un fichier audio directement sur le deck A ou B.
+- Bouton **Bibliothèque** (en haut) → pistes présentes dans le dossier **`music/`**.
+  Déposez-y vos MP3 / WAV / FLAC / M4A, puis « Rescanner ».
+- Bouton **DÉMO** (au centre du mixer) : génère deux morceaux de house synthétisés, sans fichier.
+
+Formats décodés par le navigateur : MP3, WAV, M4A/AAC, OGG, FLAC (selon navigateur).
+
+### Contrôles
+
+| Élément | Effet |
+|---|---|
+| **Jog** | Glisser = gratter (scratch) / déplacer la tête de lecture |
+| **Play / Cue** | Lecture-pause, point de repère |
+| **Tempo** (fader vertical) | Vitesse ±6 / ±10 / ±16 / WIDE % |
+| **− / +** sous le tempo | Pitch bend temporaire (comme sur un CDJ) |
+| **SYNC** | Aligne la vitesse sur l'autre deck |
+| **MASTER** | Deck de référence |
+| **IN / OUT / 4 BEAT / RELOOP** | Boucles manuelles et automatiques |
+| **Pads HOT CUE A-D** | Appui court : poser / sauter sur un repère |
+| **Pads LOOP 1/2, 1, 2, 4** | Boucle de N temps |
+| **Waveform** | Cliquer / glisser pour se déplacer dans le morceau |
+| **TRIM** | Gain d'entrée du canal |
+| **HI / MID / LOW** | Égaliseur 3 bandes (±24 dB) |
+| **COLOR** | Filtre : à gauche passe-bas, à droite passe-haut |
+| **ECHO** | Delay synchronisé sur le tempo (division choisie dans BEAT FX) |
+| **PFL** | Écoute du canal hors crossfader (retour direct) |
+| **Faders de canal** | Niveau de chaque deck |
+| **CROSSFADER** | SMOOTH (égaliseur de puissance) ou SHARP (coupure franche) |
+| **MASTER** | Volume général |
+| **FILTER** (master) | Filtre passe-bas / passe-haut sur la sortie master |
+| **PHONES** | Visuel (le routage casque n'est pas exposé par le navigateur) |
+
+Raccourcis : `Espace` = play/pause deck A · `Entrée` = cue deck A · `Maj + ↑` = play/pause deck B.
+
+Le BPM est détecté automatiquement à partir de l'audio (analyse d'onsets). Le key affiché est indicatif/décoratif.
+
+---
+
+## 2. Mur d'images (multi-appareils)
+
+> Au premier lancement, un visuel de démonstration et trois appareils (iPad, téléphone, écran)
+> sont déjà en place pour montrer le principe. Le bouton **Visuel de démo** les recharge à tout moment.
+
+1. **Image source** : glissez une image (JPG/PNG/WEBP/GIF) ou cliquez « Choisir un fichier ».
+2. **Appareils** : ajoutez des iPad, téléphones ou écrans.
+3. **Placement** : glissez les tuiles sur la scène, redimensionnez avec la poignée en bas à droite.
+   Les boutons **Rangée / Grille / Colonne / Mosaïque** recalculent automatiquement une disposition propre,
+   en respectant le format réel de chaque appareil (iPad 4:3, téléphone 9:19.5, écran 16:9).
+4. **Diffusion** :
+   - bouton **QR** d'un appareil → scanner avec l'appareil (même Wi-Fi). L'écran s'ouvre en plein écran et suit
+     les modifications en direct.
+   - **↗** ouvre l'écran dans un nouvel onglet de cette machine.
+   - **Ouvrir les aperçus** ouvre toutes les fenêtres (autoriser les pop-ups).
+   - **Plein écran** montre la composition complète (mur entier) — utile pour vérifier avant de brancher.
+5. **Découpe / Dupliquée** : découpe l'image par appareil, ou affiche l'image entière sur chacun.
+
+Sur un iPad/iPhone : ouvrez le lien, puis *Partager → Sur l'écran d'accueil* pour un affichage plein écran,
+et *Réglages → Affichage → Verrouillage auto → Jamais* pour que l'écran reste allumé
+(l'API Wake Lock est demandée quand elle est disponible).
+
+Le serveur doit tourner sur une machine du même réseau. L'adresse LAN est indiquée dans la console
+(`http://192.168.x.x:3000`). Un pare-feu Windows peut demander d'autoriser Node.js : acceptez pour les réseaux privés.
+
+La scène est sauvegardée dans le navigateur et diffusée aux écrans via le serveur.
+
+---
+
+## Structure
+
+```
+table de mixage/
+├─ start.bat          lancement Windows
+├─ server.js          serveur local (fichiers + synchro SSE)
+├─ music/             vos fichiers audio
+├─ data/              images importées
+└─ public/
+   ├─ index.html      table de mixage + mur
+   ├─ screen.html     écran récepteur (un par appareil)
+   ├─ css/
+   └─ js/             audio, decks, mixer, mur, rendu
+```
+
+## Notes techniques
+
+- Audio : Web Audio API, décodage local, aucun envoi sur le réseau. Latence réglée sur `interactive`.
+- Les fichiers audio ne quittent jamais la machine.
+- Le mur diffuse via le serveur local (SSE + images servies en HTTP), sans service externe.
+- Testé pour Chrome / Edge / Safari récents.

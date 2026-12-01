@@ -1,0 +1,10 @@
+﻿{
+  "name": "nightdrive-dj-station",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Table de mixage DJ et mur d'images multi-appareils, en local.",
+  "scripts": {
+    "start": "node server.js --open",
+    "build:pages": "node build-pages.js"
+  }
+}

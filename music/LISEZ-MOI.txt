@@ -1,0 +1,4 @@
+Déposez ici vos fichiers audio (MP3, WAV, M4A, OGG, FLAC…).
+
+Ils apparaîtront dans le bouton « Bibliothèque » de la table de mixage.
+Aucun fichier n'est envoyé sur Internet : tout est lu en local.

@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Écran — Nightdrive</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='28' fill='%23000' stroke='%23ff7a18' stroke-width='4'/%3E%3Ccircle cx='32' cy='32' r='6' fill='%23ff7a18'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/screen.css">
+</head>
+<body>
+
+<canvas id="cv"></canvas>
+
+<div class="idle" id="idle">
+  <div class="idle-mark"><span></span></div>
+  <b id="idleName">ÉCRAN</b>
+  <small id="idleMsg">En attente du contenu…</small>
+  <div class="idle-dots"><i></i><i></i><i></i></div>
+</div>
+
+<div class="hud" id="hud">
+  <span class="dot" id="dot"></span>
+  <b id="hudName">Écran</b>
+  <small id="hudSub">connecté</small>
+</div>
+
+<button class="fs" id="fsBtn" aria-label="Plein écran">
+  <svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+</button>
+
+<div class="hint" id="hint">Touchez l'écran pour les commandes</div>
+
+<script type="module" src="js/screen.js"></script>
+</body>
+</html>

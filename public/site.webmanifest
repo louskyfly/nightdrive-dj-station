@@ -1,0 +1,20 @@
+{
+  "name": "Nightdrive — DJ Station",
+  "short_name": "Nightdrive",
+  "description": "Table de mixage DJ et mur d'images multi-appareils, en local.",
+  "lang": "fr",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#06070a",
+  "theme_color": "#0b0d11",
+  "categories": ["music", "entertainment"],
+  "icons": [
+    { "src": "assets/brand/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "assets/brand/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "assets/brand/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "assets/brand/icon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}

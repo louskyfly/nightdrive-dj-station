@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 320" width="1200" height="320" role="img" aria-label="Nightdrive — DJ Station">
+  <defs>
+    <linearGradient id="lg-bg" x1="0" y1="0" x2="0.65" y2="1">
+      <stop offset="0" stop-color="#20252e"/>
+      <stop offset="0.45" stop-color="#111419"/>
+      <stop offset="1" stop-color="#07090c"/>
+    </linearGradient>
+    <linearGradient id="lg-amber" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffd79b"/>
+      <stop offset="0.42" stop-color="#ff9a33"/>
+      <stop offset="1" stop-color="#ff6a00"/>
+    </linearGradient>
+    <radialGradient id="lg-halo" cx="0.5" cy="0.25" r="0.75">
+      <stop offset="0" stop-color="#ff8a1e" stop-opacity="0.26"/>
+      <stop offset="1" stop-color="#ff8a1e" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="lg-glow" x="-35%" y="-35%" width="170%" height="170%">
+      <feGaussianBlur stdDeviation="12" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <g transform="translate(44 50) scale(0.4296875)">
+    <rect width="512" height="512" rx="118" fill="url(#lg-bg)"/>
+    <rect width="512" height="512" rx="118" fill="url(#lg-halo)"/>
+    <rect x="5" y="5" width="502" height="502" rx="113" fill="none" stroke="#ffffff" stroke-opacity="0.07" stroke-width="2"/>
+    <circle cx="256" cy="248" r="182" fill="none" stroke="#ffffff" stroke-opacity="0.055" stroke-width="2"/>
+    <circle cx="256" cy="248" r="148" fill="none" stroke="#ffffff" stroke-opacity="0.04" stroke-width="2"/>
+    <circle cx="256" cy="248" r="114" fill="none" stroke="#ffffff" stroke-opacity="0.03" stroke-width="2"/>
+    <path d="M152 368V148l208 220V148" fill="none" stroke="url(#lg-amber)" stroke-width="58" stroke-linecap="round" stroke-linejoin="round" filter="url(#lg-glow)"/>
+    <line x1="152" y1="426" x2="360" y2="426" stroke="#3fe4ff" stroke-width="9" stroke-linecap="round" opacity="0.6"/>
+    <circle cx="256" cy="426" r="16" fill="#0b0d11" stroke="#3fe4ff" stroke-width="7"/>
+  </g>
+
+  <text x="304" y="170" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="92" font-weight="800"
+        letter-spacing="8" textLength="700" lengthAdjust="spacingAndGlyphs" fill="#f4f6f9">NIGHTDRIVE</text>
+  <text x="308" y="212" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="22" font-weight="600"
+        letter-spacing="8" textLength="250" lengthAdjust="spacingAndGlyphs" fill="#8b93a1">DJ STATION</text>
+  <rect x="308" y="236" width="96" height="4" rx="2" fill="#ff8a1e"/>
+</svg>

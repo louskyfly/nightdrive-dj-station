@@ -151,11 +151,12 @@ table de mixage/
 ├─ server.js          serveur local (fichiers + synchro SSE)
 ├─ music/             vos fichiers audio
 ├─ data/              images importées
-└─ public/
-   ├─ index.html      table de mixage + mur
-   ├─ screen.html     écran récepteur (un par appareil)
-   ├─ css/
-   └─ js/             audio, decks, mixer, mur, rendu
+├─ public/
+│  ├─ assets/brand/   logo, favicon, icônes d'application
+│  ├─ index.html      table de mixage + mur
+│  ├─ screen.html     écran récepteur (un par appareil)
+│  ├─ css/
+│  └─ js/             audio, decks, mixer, mur, rendu
 ```
 
 ## Notes techniques

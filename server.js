@@ -337,7 +337,7 @@ const server = http.createServer((req, res) => {
 
 function listen(port) {
   server.once('error', (err) => {
-    if (err.code === 'EADDRINUSE' && port < 3020) {
+    if (err.code === 'EADDRINUSE' && port < 3120) {
       listen(port + 1);
     } else {
       console.error('Impossible de démarrer le serveur :', err.message);
@@ -365,4 +365,4 @@ function listen(port) {
   });
 }
 
-listen(3000);
+listen(Number(process.env.PORT) || 3100);

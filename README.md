@@ -18,7 +18,7 @@ Application locale (un seul fichier à lancer) avec deux modules :
 
 Double-cliquez sur **`start.bat`**.
 
-Le navigateur s'ouvre sur `http://localhost:3000`. La fenêtre noire (console) doit rester ouverte : c'est le serveur.
+Le navigateur s'ouvre sur `http://localhost:3100`. La fenêtre noire (console) doit rester ouverte : c'est le serveur.
 Pour arrêter, fermez la fenêtre ou faites `Ctrl + C`.
 
 > En ligne de commande : `npm start` (ou `node server.js --open`).
@@ -93,7 +93,7 @@ et *Réglages → Affichage → Verrouillage auto → Jamais* pour que l'écran 
 (l'API Wake Lock est demandée quand elle est disponible).
 
 Le serveur doit tourner sur une machine du même réseau. L'adresse LAN est indiquée dans la console
-(`http://192.168.x.x:3000`). Un pare-feu Windows peut demander d'autoriser Node.js : acceptez pour les réseaux privés.
+(`http://192.168.x.x:3100`). Un pare-feu Windows peut demander d'autoriser Node.js : acceptez pour les réseaux privés.
 
 La scène est sauvegardée dans le navigateur et diffusée aux écrans via le serveur.
 

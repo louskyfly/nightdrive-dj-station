@@ -350,12 +350,17 @@ export class Soundboard {
       if (!this.editingPad) return;
       this.editingPad.volume = Number(e.padVol.value) / 100;
       if (e.padVolVal) e.padVolVal.textContent = e.padVol.value + '%';
+      const now = this.ctx.currentTime;
+      for (const voice of this.voices) {
+        if (voice.padId === this.editingPad.id) voice.gain.gain.setTargetAtTime(this.editingPad.volume, now, 0.03);
+      }
       this._renderGrid();
       this._renderEditorPreview();
       this.save();
     });
     e.padLoop?.addEventListener('click', () => {
       if (!this.editingPad) return;
+      if (this.isPadActive(this.editingPad.id)) this.stopPad(this.editingPad.id);
       this.editingPad.loop = !this.editingPad.loop;
       this._renderGrid();
       this._renderEditorPreview();
@@ -890,6 +895,7 @@ export class Soundboard {
     if (targetPadId) {
       pad = this.padById(targetPadId);
       if (pad) {
+        this.stopPad(pad.id);
         pad.soundId = id;
         pad.name = meta.name;
         pad.icon = meta.icon;
@@ -1078,6 +1084,7 @@ export class Soundboard {
 
   replacePadSound(pad, sound) {
     if (!pad || !sound) return;
+    this.stopPad(pad.id);
     pad.soundId = sound.id;
     pad.name = sound.name;
     pad.icon = sound.icon;

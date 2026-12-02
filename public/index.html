@@ -27,11 +27,15 @@
     <nav class="tabs" role="tablist" aria-label="Sections">
       <button class="tab" data-tab="booth" role="tab" aria-selected="true">
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2"/></svg>
-        Table de mixage
+        <span class="tab-full">Table de mixage</span><span class="tab-short">Mix</span>
       </button>
       <button class="tab" data-tab="wall" role="tab" aria-selected="false">
         <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="8" height="7" rx="1"/><rect x="13" y="4" width="8" height="7" rx="1"/><rect x="3" y="13" width="8" height="7" rx="1"/><rect x="13" y="13" width="8" height="7" rx="1"/></svg>
-        Mur d'images
+        <span class="tab-full">Mur d'images</span><span class="tab-short">Mur</span>
+      </button>
+      <button class="tab" data-tab="sb" role="tab" aria-selected="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+        <span class="tab-full">Soundboard</span><span class="tab-short">Pads</span>
       </button>
     </nav>
 
@@ -231,6 +235,24 @@
         <span><kbd>Clic</kbd> sur la waveform pour naviguer</span>
       </div>
 
+      <button class="sb-quick-pill" id="sbQuickPill" type="button" title="Ouvrir les pads Moment DJ">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+        <span>Moment DJ</span>
+      </button>
+
+      <div class="sb-quick hidden" id="sbQuickBar">
+        <div class="sb-quick-head">
+          <span class="sb-quick-title">MOMENT DJ</span>
+          <b id="sbQuickPage">Moment DJ</b>
+          <div class="sb-quick-tools">
+            <input type="range" id="sbQuickVol" class="sb-range" min="0" max="100" value="85" aria-label="Volume soundboard">
+            <button id="sbQuickStop" class="sb-quick-btn" title="Tout arrêter" type="button">■</button>
+            <button id="sbQuickClose" class="sb-quick-btn" title="Fermer" type="button">×</button>
+          </div>
+        </div>
+        <div class="sb-quick-pads" id="sbQuickPads"></div>
+      </div>
+
       <div class="library-drawer" id="library" aria-hidden="true">
         <div class="lib-head">
           <b>Bibliothèque</b>
@@ -335,6 +357,52 @@
 
           <div class="preview-strip" id="previewStrip"></div>
         </main>
+      </div>
+    </section>
+
+    <!-- ============================ SOUNDBOARD ========================== -->
+    <section class="view hidden" id="view-sb">
+      <div class="sb-app">
+        <header class="sb-head">
+          <div class="sb-title">
+            <span class="sb-kicker">PERFORMANCE · SOUNDBOARD</span>
+            <h1>Soundboard</h1>
+          </div>
+          <div class="sb-head-actions">
+            <button class="btn" id="sbAddPad" type="button">+ Pad</button>
+            <button class="btn" id="sbLibraryBtn" type="button">Sons</button>
+            <button class="btn" id="sbPagesBtn" type="button">Pages</button>
+            <button class="btn" id="sbEdit" type="button" aria-pressed="false">Éditer</button>
+            <div class="sb-vol">
+              <label for="sbMaster">VOL</label>
+              <input id="sbMaster" class="sb-range" type="range" min="0" max="100" value="85" aria-label="Volume général du soundboard">
+              <span id="sbMasterVal">85%</span>
+            </div>
+            <button class="btn sb-stopall" id="sbStopAll" type="button">STOP ALL</button>
+          </div>
+        </header>
+
+        <div class="sb-pages-row">
+          <div class="sb-pages" id="sbPages" role="tablist" aria-label="Pages du soundboard"></div>
+        </div>
+
+        <div class="sb-subbar">
+          <div class="sb-hint" id="sbHint">Touche un pad pour jouer · ▶ préécoute · STOP ALL pour tout couper.</div>
+          <div class="sb-subtools">
+            <div class="segmented sb-fade" id="sbFade">
+              <button type="button" data-fade="1" aria-pressed="true">Fondu</button>
+              <button type="button" data-fade="0" aria-pressed="false">Net</button>
+            </div>
+            <button class="btn ghost" id="sbQuickToggle" type="button" aria-pressed="false">Moment DJ</button>
+          </div>
+        </div>
+
+        <main class="sb-grid" id="sbGrid"></main>
+
+        <footer class="sb-foot">
+          <span id="sbStatus">Sauvegarde automatique</span>
+          <span>Les 8 premiers pads de la page active apparaissent dans le mode Moment DJ · édition par pad.</span>
+        </footer>
       </div>
     </section>
   </main>
@@ -619,6 +687,104 @@
   </div>
 </div>
 
+<!-- ============================== SOUNDBOARD MODALS ================= -->
+<div class="modal hidden" id="sbPadModal" role="dialog" aria-modal="true">
+  <div class="modal-card sb-pad-card">
+    <button class="btn icon modal-close" data-close>×</button>
+    <h2 id="sbPadTitle">Pad</h2>
+    <div class="sb-editor">
+      <div class="sb-editor-left">
+        <div class="sb-editor-preview" id="sbEditPreview"></div>
+        <button class="btn" id="sbPadPreview" type="button">▶ Aperçu</button>
+      </div>
+
+      <div class="sb-editor-fields">
+        <label class="sb-field">
+          <span>Nom</span>
+          <input class="sb-input" id="sbPadName" type="text" maxlength="40" spellcheck="false" autocomplete="off">
+        </label>
+
+        <div class="sb-field">
+          <span>Son</span>
+          <div class="sb-sound-line">
+            <b id="sbPadSoundName">—</b>
+            <button class="btn tiny" id="sbPadSoundBtn" type="button">Changer</button>
+            <button class="btn tiny ghost" id="sbPadImportBtn" type="button">Importer</button>
+          </div>
+        </div>
+
+        <div class="sb-field-row">
+          <label class="sb-field">
+            <span>Page</span>
+            <select class="sb-select" id="sbPadPage"></select>
+          </label>
+          <div class="sb-field">
+            <span>Position</span>
+            <div class="sb-pos">
+              <button class="btn tiny" id="sbPadLeft" type="button" aria-label="Reculer">←</button>
+              <button class="btn tiny" id="sbPadRight" type="button" aria-label="Avancer">→</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="sb-field">
+          <span>Volume du pad</span>
+          <div class="sb-range-line">
+            <input class="sb-range" id="sbPadVol" type="range" min="0" max="100" value="80" aria-label="Volume du pad">
+            <b id="sbPadVolVal">80%</b>
+          </div>
+        </div>
+
+        <div class="sb-field">
+          <span>Lecture</span>
+          <button class="btn tiny sb-loop-toggle" id="sbPadLoop" type="button" aria-pressed="false">∞ Boucle</button>
+        </div>
+
+        <div class="sb-field">
+          <span>Couleur</span>
+          <div class="sb-colors" id="sbPadColors"></div>
+          <input class="sb-color-input" id="sbPadColor" type="color" value="#ff8a1e" aria-label="Couleur personnalisée">
+        </div>
+
+        <div class="sb-field">
+          <span>Icône</span>
+          <div class="sb-icons" id="sbPadIcons"></div>
+        </div>
+
+        <div class="sb-editor-actions">
+          <button class="btn ghost danger" id="sbPadDelete" type="button">Supprimer le pad</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal hidden" id="sbLibModal" role="dialog" aria-modal="true">
+  <div class="modal-card sb-lib-card">
+    <button class="btn icon modal-close" data-close>×</button>
+    <h2 id="sbLibTitle">Bibliothèque de sons</h2>
+    <div class="sb-lib-head">
+      <div class="sb-lib-filters" id="sbLibFilters"></div>
+      <button class="btn primary" id="sbImportBtn" type="button">Importer un son</button>
+      <input type="file" id="sbFileInput" accept="audio/*" multiple hidden>
+    </div>
+    <div class="sb-lib-list" id="sbLibList"></div>
+    <p class="sb-lib-note">Sons originaux synthétisés · MP3, WAV, M4A, OGG selon le navigateur. Les sons importés restent sur cet appareil.</p>
+  </div>
+</div>
+
+<div class="modal hidden" id="sbPagesModal" role="dialog" aria-modal="true">
+  <div class="modal-card sb-pages-card">
+    <button class="btn icon modal-close" data-close>×</button>
+    <h2>Pages du soundboard</h2>
+    <div class="sb-pages-list" id="sbPagesList"></div>
+    <div class="sb-page-add">
+      <input class="sb-input" id="sbNewPageName" type="text" maxlength="30" placeholder="Nouvelle page" autocomplete="off">
+      <button class="btn primary" id="sbNewPageBtn" type="button">Ajouter</button>
+    </div>
+  </div>
+</div>
+
 <!-- ============================== QR MODAL ============================== -->
 <div class="modal hidden" id="qrModal" role="dialog" aria-modal="true">
   <div class="modal-card qr-card">
@@ -666,6 +832,14 @@
           <li><b>Dupliquée</b> affiche l'image entière sur tous les appareils.</li>
         </ul>
         <p class="help-note">Le serveur doit tourner pour le multi-appareils : <code>start.bat</code>.</p>
+
+        <h4 class="help-sub">Soundboard</h4>
+        <ul>
+          <li>Onglet <b>Soundboard</b> : pads de sons par pages, préécoute, boucle, volume individuel.</li>
+          <li><b>Éditer</b> : nom, couleur, icône, volume, page, boucle, changement de son.</li>
+          <li><b>Sons</b> : bibliothèque intégrée + import MP3/WAV/M4A/OGG, conservé sur l'appareil.</li>
+          <li><b>Moment DJ</b> : barre de 8 pads sur la table de mixage ; touches 1 à 8.</li>
+        </ul>
       </div>
     </div>
     <div class="help-foot">

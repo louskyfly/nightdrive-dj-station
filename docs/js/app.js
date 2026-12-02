@@ -5,6 +5,7 @@ import { Wall, closeModal } from './wall.js';
 import { LiveInput } from './live.js';
 import { Spotify } from './spotify.js';
 import { Tuto } from './tuto.js';
+import { Soundboard } from './soundboard.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -27,15 +28,21 @@ export function toast(message, kind = '') {
 
 /* ------------------------------ onglets --------------------------- */
 
+const VIEWS = { booth: '#view-booth', wall: '#view-wall', sb: '#view-sb' };
+
 function switchTab(name) {
-  const isBooth = name === 'booth';
-  $('#view-booth').classList.toggle('hidden', !isBooth);
-  $('#view-wall').classList.toggle('hidden', isBooth);
+  if (!VIEWS[name]) name = 'booth';
+  Object.entries(VIEWS).forEach(([key, sel]) => {
+    $(sel)?.classList.toggle('hidden', key !== name);
+  });
   $$('.tab').forEach((t) => t.setAttribute('aria-selected', String(t.dataset.tab === name)));
-  if (!isBooth) {
-    window.__wall?.onShow();
-  } else {
+  if (name === 'booth') {
     window.__booth?.closeLibrary();
+    window.__sb?.syncQuick?.();
+  } else if (name === 'wall') {
+    window.__wall?.onShow();
+  } else if (name === 'sb') {
+    window.__sb?.onShow();
   }
   try {
     localStorage.setItem('nightdrive.tab', name);
@@ -68,6 +75,9 @@ const spotify = new Spotify({
 
 const tuto = new Tuto({ booth, notify: toast, onBooth: () => switchTab('booth') });
 window.__tuto = tuto;
+
+const soundboard = new Soundboard({ booth, notify: toast });
+window.__sb = soundboard;
 
 $('#btnTuto').addEventListener('click', () => {
   booth.closeLibrary();
@@ -140,7 +150,7 @@ let lastTab = 'booth';
 try {
   lastTab = localStorage.getItem('nightdrive.tab') || 'booth';
 } catch {}
-switchTab(lastTab === 'wall' ? 'wall' : 'booth');
+switchTab(['booth', 'wall', 'sb'].includes(lastTab) ? lastTab : 'booth');
 
 if (location.protocol === 'file:') {
   toast('Lancez start.bat : le serveur local est nécessaire', 'err');

@@ -1,9 +1,10 @@
 # Nightdrive — DJ Station
 
-Application locale (un seul fichier à lancer) avec deux modules :
+Application locale (un seul fichier à lancer) avec trois modules :
 
 1. **Table de mixage** — deux decks CDJ + mixer, réellement fonctionnels (audio Web Audio API).
 2. **Mur d'images** — découpe une image sur plusieurs appareils (iPad / téléphones / écrans) connectés au même Wi-Fi.
+3. **Soundboard** — pads de sons, bruitages, jingles et ambiances, import de fichiers et mode Moment DJ.
 
 ![Table de mixage](media/booth.jpg)
 ![Mur d'images](media/wall.jpg)
@@ -143,6 +144,57 @@ La scène est sauvegardée dans le navigateur et diffusée aux écrans via le se
 
 ---
 
+## 3. Soundboard
+
+Onglet **Soundboard** (le troisième, icône de pads).
+
+### Pads et pages
+
+- Grille de grands pads tactiles : nom, couleur, icône, volume, boucle.
+- 8 pages fournies : Moment DJ, Transitions, Ambiance, Effets, Jingles, Percussions, Foule, Humour.
+- **Pages** pour ajouter, renommer, supprimer et réordonner les pages.
+- **Éditer** pour ouvrir un pad : nom, couleur, icône, volume, page, position, boucle,
+  changer ou importer le son, supprimer.
+- En mode édition, les flèches ‹ › déplacent un pad dans la page.
+- Tout est sauvegardé automatiquement (configuration dans le navigateur, fichiers importés en IndexedDB).
+
+### Sons fournis
+
+24 sons originaux synthétisés (aucun sample commercial) :
+
+- **Transitions** : riser, downlifter, impact, vinyl stop
+- **Effets** : laser, zap, sirène, air horn
+- **Jingles** : deux jingles, stab
+- **Ambiances** : club, pluie, rue (bouclables)
+- **Percussions** : clap, snare roll, tom, cowbell
+- **Foule** : applaudissements, cri de joie, chant
+- **Humour** : trombone triste, boing, scratch
+
+Préécoute (▶ sur un pad ou dans la bibliothèque), lecture en boucle (∞), plusieurs sons simultanément.
+
+### Importer ses sons
+
+**Sons → Importer un son** (ou **Importer** dans l'éditeur d'un pad).
+MP3, WAV, M4A, OGG selon le navigateur ; 25 Mo max. Les fichiers restent sur l'appareil
+(IndexedDB) et sont rechargés au prochain lancement. Le nom, la couleur, l'icône, le volume et
+la page se règlent dans l'éditeur ; « Changer » remplace le son d'un pad.
+
+### Mixer les sons avec la musique
+
+Le bus du soundboard est branché sur le **master** de la table : les sons sont mixés avec les
+decks sans couper ni interrompre la musique. Le limiteur protège la sortie.
+
+- **STOP ALL** coupe tous les pads, au choix net ou en fondu.
+- **VOL** règle le volume général du soundboard (chaque pad a aussi son propre volume).
+- **Moment DJ** affiche une barre de 8 pads sur la table de mixage : on déclenche les sons sans
+  quitter les decks. Les 8 premiers pads de la page active y apparaissent ; touches `1`–`8`
+  au clavier.
+
+> L'audio web démarre après un geste (un clic sur un pad suffit). Les sons importés sont liés
+> au navigateur et à l'adresse de l'application.
+
+---
+
 ## Structure
 
 ```
@@ -151,12 +203,14 @@ table de mixage/
 ├─ server.js          serveur local (fichiers + synchro SSE)
 ├─ music/             vos fichiers audio
 ├─ data/              images importées
+├─ tools/             générateurs (logo, sons du soundboard)
 ├─ public/
 │  ├─ assets/brand/   logo, favicon, icônes d'application
-│  ├─ index.html      table de mixage + mur
+│  ├─ assets/sounds/  sons originaux du soundboard
+│  ├─ index.html      table de mixage + mur + soundboard
 │  ├─ screen.html     écran récepteur (un par appareil)
 │  ├─ css/
-│  └─ js/             audio, decks, mixer, mur, rendu
+│  └─ js/             audio, decks, mixer, mur, soundboard, rendu
 ```
 
 ## Notes techniques

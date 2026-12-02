@@ -194,6 +194,7 @@ export class Soundboard {
         if (parsed && Array.isArray(parsed.pages) && Array.isArray(parsed.pads) && parsed.pages.length) {
           parsed.imported = Array.isArray(parsed.imported) ? parsed.imported : [];
           parsed.settings = { ...defaultState().settings, ...(parsed.settings || {}) };
+          parsed.settings.quickBar = true;
           if (!parsed.pages.some((p) => p.id === parsed.settings.activePage)) {
             parsed.settings.activePage = parsed.pages[0].id;
           }
@@ -321,6 +322,11 @@ export class Soundboard {
 
       quickBar: $('#sbQuickBar'),
       quickPads: $('#sbQuickPads'),
+      quickPages: $('#sbQuickPages'),
+      quickNew: $('#sbQuickNew'),
+      quickManage: $('#sbQuickManage'),
+      quickNewForm: $('#sbQuickNewForm'),
+      quickNewName: $('#sbQuickNewName'),
       quickPill: $('#sbQuickPill'),
       quickPage: $('#sbQuickPage'),
       quickVol: $('#sbQuickVol'),
@@ -411,6 +417,27 @@ export class Soundboard {
     });
     e.quickStop?.addEventListener('click', () => this.stopAll());
     e.quickLibrary?.addEventListener('click', () => this.openLibrary('add'));
+
+    e.quickPages?.addEventListener('click', (ev) => {
+      const btn = ev.target.closest('[data-list]');
+      if (btn) this.setPage(btn.dataset.list);
+    });
+    e.quickPages?.addEventListener('dblclick', (ev) => {
+      const btn = ev.target.closest('[data-list]');
+      if (btn) this.renamePage(btn.dataset.list);
+    });
+    e.quickNew?.addEventListener('click', () => this.createList());
+    e.quickNewForm?.addEventListener('submit', (ev) => {
+      ev.preventDefault();
+      this.submitNewList();
+    });
+    e.quickNewName?.addEventListener('keydown', (ev) => {
+      if (ev.key === 'Escape') {
+        ev.preventDefault();
+        this.closeNewList();
+      }
+    });
+    e.quickManage?.addEventListener('click', () => this.openPages());
 
     e.pages?.addEventListener('click', (ev) => {
       const btn = ev.target.closest('[data-page]');
@@ -583,6 +610,19 @@ export class Soundboard {
       return `<button class="sb-page${p.id === this.state.settings.activePage ? ' active' : ''}" data-page="${p.id}">
         <span>${esc(p.name)}</span><i>${count}</i></button>`;
     }).join('');
+    this._renderQuickPages();
+  }
+
+  _renderQuickPages() {
+    if (!this.el.quickPages) return;
+    const active = this._activePageId();
+    this.el.quickPages.innerHTML = this.state.pages.map((p) =>
+      `<button class="sb-list-tab${p.id === active ? ' active' : ''}" data-list="${p.id}" type="button" title="Double-clic pour renommer">${esc(p.name)}</button>`
+    ).join('');
+    const activeEl = this.el.quickPages.querySelector('.active');
+    if (activeEl && this.el.quickPages.scrollWidth > this.el.quickPages.clientWidth) {
+      this.el.quickPages.scrollLeft = Math.max(0, activeEl.offsetLeft - 8);
+    }
   }
 
   _renderGrid() {
@@ -663,9 +703,8 @@ export class Soundboard {
   _updateQuickVisibility() {
     const on = !!this.state.settings.quickBar;
     this.el.quickBar?.classList.toggle('hidden', !on);
-    this.el.quickPill?.classList.toggle('hidden', on);
-    $('#view-booth')?.classList.toggle('quick-open', on);
     if (this.el.quickToggle) this.el.quickToggle.setAttribute('aria-pressed', String(on));
+    if (on) this._renderQuick();
   }
 
   _activePageId() {
@@ -694,6 +733,7 @@ export class Soundboard {
 
   setPage(id) {
     if (!this.state.pages.some((p) => p.id === id)) return;
+    this.closeNewList();
     this.state.settings.activePage = id;
     this.save();
     this._renderPages();
@@ -1390,7 +1430,7 @@ export class Soundboard {
   }
 
   addPage(name) {
-    const clean = (name || '').trim() || 'Nouvelle page';
+    const clean = (name || '').trim() || 'Nouvelle liste';
     const page = { id: uid('page'), name: clean.slice(0, 30) };
     this.state.pages.push(page);
     this.state.settings.activePage = page.id;
@@ -1400,18 +1440,70 @@ export class Soundboard {
     this._renderGrid();
     this._renderQuick();
     this._renderPagesEditor();
-    this.notify('Page ajoutée', 'ok');
+    this.notify('Liste ajoutée', 'ok');
+  }
+
+  createList() {
+    let n = this.state.pages.length + 1;
+    const used = new Set(this.state.pages.map((p) => p.name));
+    while (used.has(`Liste ${n}`)) n++;
+    const def = `Liste ${n}`;
+    if (!this.el.quickNewForm || !this.el.quickNewName) {
+      this.addPage(def);
+      return;
+    }
+    this.el.quickNewForm.classList.remove('hidden');
+    this.el.quickNewName.value = '';
+    this.el.quickNewName.placeholder = def;
+    this.el.quickNewName.focus();
+  }
+
+  submitNewList() {
+    if (!this.el.quickNewName) return;
+    const name = (this.el.quickNewName.value || '').trim();
+    if (!name) {
+      this.el.quickNewName.focus();
+      return;
+    }
+    this.addPage(name);
+    this.closeNewList();
+    this.notify('Liste ajoutée · double-clic sur son nom pour la renommer', 'ok');
+  }
+
+  closeNewList() {
+    this.el.quickNewForm?.classList.add('hidden');
+    if (this.el.quickNewName) this.el.quickNewName.value = '';
+  }
+
+  renamePage(id) {
+    const page = this.state.pages.find((p) => p.id === id);
+    if (!page) return;
+    let name;
+    try {
+      name = window.prompt('Renommer la liste', page.name);
+    } catch {
+      return;
+    }
+    if (name === null) return;
+    const clean = name.trim().slice(0, 30);
+    if (!clean) return;
+    page.name = clean;
+    this.save();
+    this._renderPages();
+    this._renderGrid();
+    this._renderQuick();
+    this._renderPagesEditor();
   }
 
   deletePage(id) {
     if (this.state.pages.length <= 1) {
-      this.notify('Gardez au moins une page', 'err');
+      this.notify('Gardez au moins une liste', 'err');
       return;
     }
     const page = this.state.pages.find((p) => p.id === id);
     if (!page) return;
     const count = this.state.pads.filter((p) => p.pageId === id).length;
-    if (!confirm(`Supprimer la page « ${page.name} »${count ? ` et ses ${count} pad(s)` : ''} ?`)) return;
+    if (!confirm(`Supprimer la liste « ${page.name} »${count ? ` et ses ${count} pad(s)` : ''} ?`)) return;
     for (const pad of this.state.pads.filter((p) => p.pageId === id)) this.stopPad(pad.id);
     this.state.pages = this.state.pages.filter((p) => p.id !== id);
     this.state.pads = this.state.pads.filter((p) => p.pageId !== id);
@@ -1419,7 +1511,7 @@ export class Soundboard {
     this.save(true);
     this._renderAll();
     this._renderPagesEditor();
-    this.notify('Page supprimée', 'ok');
+    this.notify('Liste supprimée', 'ok');
   }
 
   /* ------------------------------ divers -------------------------- */

@@ -225,36 +225,27 @@
           </div>
 
           <div class="deck-slot" data-deck="B"></div>
-        </div>
-      </div>
 
-      <div class="booth-hint">
-        <span><kbd>Glisser</kbd> un fichier audio sur un deck</span>
-        <span><kbd>Espace</kbd> play/pause deck A</span>
-        <span><kbd>Entrée</kbd> cue deck A</span>
-        <span><kbd>Clic</kbd> sur la waveform pour naviguer</span>
-        <span><kbd>1–8</kbd> pads du soundboard</span>
-      </div>
-
-      <button class="sb-quick-pill" id="sbQuickPill" type="button" title="Ouvrir les pads Moment DJ">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
-        <span>Moment DJ</span>
-      </button>
-
-      <div class="sb-quick hidden" id="sbQuickBar">
-        <div class="sb-quick-head">
-          <span class="sb-quick-title">RACCOURCIS</span>
-          <b id="sbQuickPage">Moment DJ</b>
-          <div class="sb-quick-tools">
-            <button id="sbQuickLibrary" class="sb-quick-btn" type="button" title="Librairie libre de droit">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5z"/><path d="M4 18.5A2.5 2.5 0 0 1 6.5 16H20"/></svg>
-            </button>
-            <input type="range" id="sbQuickVol" class="sb-range" min="0" max="100" value="85" aria-label="Volume soundboard">
-            <button id="sbQuickStop" class="sb-quick-btn" title="Tout arrêter" type="button">■</button>
-            <button id="sbQuickClose" class="sb-quick-btn" title="Fermer" type="button">×</button>
+          <div class="sb-quick" id="sbQuickBar">
+            <div class="sb-quick-lists">
+              <span class="sb-quick-label">LISTES</span>
+              <div class="sb-quick-pages" id="sbQuickPages"></div>
+              <button id="sbQuickNew" class="sb-quick-btn add" type="button" title="Créer une liste">+</button>
+              <button id="sbQuickManage" class="sb-quick-btn" type="button" title="Gérer les listes (renommer, ordre, supprimer)">⋯</button>
+              <form class="sb-list-new hidden" id="sbQuickNewForm">
+                <input id="sbQuickNewName" maxlength="30" placeholder="Nom de la liste" aria-label="Nom de la nouvelle liste" autocomplete="off">
+              </form>
+            </div>
+            <div class="sb-quick-tools">
+              <button id="sbQuickLibrary" class="sb-quick-btn" type="button" title="Librairie libre de droit">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5z"/><path d="M4 18.5A2.5 2.5 0 0 1 6.5 16H20"/></svg>
+              </button>
+              <input type="range" id="sbQuickVol" class="sb-range" min="0" max="100" value="85" aria-label="Volume soundboard">
+              <button id="sbQuickStop" class="sb-quick-btn" title="Tout arrêter" type="button">■</button>
+            </div>
+            <div class="sb-quick-pads" id="sbQuickPads"></div>
           </div>
         </div>
-        <div class="sb-quick-pads" id="sbQuickPads"></div>
       </div>
 
       <div class="library-drawer" id="library" aria-hidden="true">
@@ -378,7 +369,7 @@
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5z"/><path d="M4 18.5A2.5 2.5 0 0 1 6.5 16H20"/></svg>
               Librairie
             </button>
-            <button class="btn" id="sbPagesBtn" type="button">Pages</button>
+            <button class="btn" id="sbPagesBtn" type="button">Listes</button>
             <button class="btn" id="sbEdit" type="button" aria-pressed="false">Éditer</button>
             <div class="sb-vol">
               <label for="sbMaster">VOL</label>
@@ -390,7 +381,7 @@
         </header>
 
         <div class="sb-pages-row">
-          <div class="sb-pages" id="sbPages" role="tablist" aria-label="Pages du soundboard"></div>
+          <div class="sb-pages" id="sbPages" role="tablist" aria-label="Listes du soundboard"></div>
         </div>
 
         <div class="sb-subbar">
@@ -400,7 +391,6 @@
               <button type="button" data-fade="1" aria-pressed="true">Fondu</button>
               <button type="button" data-fade="0" aria-pressed="false">Net</button>
             </div>
-            <button class="btn ghost" id="sbQuickToggle" type="button" aria-pressed="false">Moment DJ</button>
           </div>
         </div>
 
@@ -408,7 +398,7 @@
 
         <footer class="sb-foot">
           <span id="sbStatus">Sauvegarde automatique</span>
-          <span>Les 8 premiers pads de la page active apparaissent dans le mode Moment DJ · édition par pad.</span>
+          <span>Les 8 premiers pads de la liste active restent intégrés à la table · listes et sons en un clic.</span>
         </footer>
       </div>
     </section>
@@ -722,7 +712,7 @@
 
         <div class="sb-field-row">
           <label class="sb-field">
-            <span>Page</span>
+            <span>Liste</span>
             <select class="sb-select" id="sbPadPage"></select>
           </label>
           <div class="sb-field">
@@ -790,10 +780,10 @@
 <div class="modal hidden" id="sbPagesModal" role="dialog" aria-modal="true">
   <div class="modal-card sb-pages-card">
     <button class="btn icon modal-close" data-close>×</button>
-    <h2>Pages du soundboard</h2>
+    <h2>Listes de sons</h2>
     <div class="sb-pages-list" id="sbPagesList"></div>
     <div class="sb-page-add">
-      <input class="sb-input" id="sbNewPageName" type="text" maxlength="30" placeholder="Nouvelle page" autocomplete="off">
+      <input class="sb-input" id="sbNewPageName" type="text" maxlength="30" placeholder="Nouvelle liste" autocomplete="off">
       <button class="btn primary" id="sbNewPageBtn" type="button">Ajouter</button>
     </div>
   </div>
@@ -849,10 +839,10 @@
 
         <h4 class="help-sub">Soundboard</h4>
         <ul>
-          <li>Onglet <b>Soundboard</b> : pads par pages, préécoute, boucle, volume, sync BPM.</li>
+          <li>Onglet <b>Soundboard</b> : pads par listes, préécoute, boucle, volume, sync BPM.</li>
           <li><b>Librairie</b> libre de droit : 34 sons originaux, recherche, préécoute, ajout en un clic.</li>
-          <li><b>Raccourcis</b> : barre sous les decks, touches <b>1–8</b> toujours actives sur la table.</li>
-          <li><b>Éditer</b> : nom, couleur, icône, volume, page, boucle, SYNC BPM, import.</li>
+          <li><b>Raccourcis</b> intégrés à la table : listes en un clic, touches <b>1–8</b> toujours actives.</li>
+          <li><b>Éditer</b> : nom, couleur, icône, volume, liste, boucle, SYNC BPM, import.</li>
         </ul>
       </div>
     </div>

@@ -4,7 +4,7 @@ Application locale (un seul fichier à lancer) avec trois modules :
 
 1. **Table de mixage** — deux decks CDJ + mixer, réellement fonctionnels (audio Web Audio API).
 2. **Mur d'images** — découpe une image sur plusieurs appareils (iPad / téléphones / écrans) connectés au même Wi-Fi.
-3. **Soundboard** — pads de sons, bruitages, jingles et ambiances, import de fichiers et mode Moment DJ.
+3. **Soundboard** — pads de sons, bruitages, jingles et ambiances, listes de raccourcis intégrées à la table, import de fichiers.
 
 ![Table de mixage](media/booth.jpg)
 ![Mur d'images](media/wall.jpg)
@@ -148,27 +148,31 @@ La scène est sauvegardée dans le navigateur et diffusée aux écrans via le se
 
 Onglet **Soundboard** (le troisième, icône de pads).
 
-### Pads et pages
+### Pads et listes
 
 - Grille de grands pads tactiles : nom, couleur, icône, volume, boucle, synchronisation BPM.
-- **9 pages** fournies : Moment DJ, Transitions, Boucles, Ambiance, Effets, Jingles, Percussions, Foule, Humour.
-- **Pages** pour ajouter, renommer, supprimer et réordonner les pages.
-- **Éditer** pour ouvrir un pad : nom, couleur, icône, volume, page, position, boucle,
+- **9 listes** fournies : Moment DJ, Transitions, Boucles, Ambiance, Effets, Jingles, Percussions, Foule, Humour.
+- **Listes** pour ajouter, renommer, supprimer et réordonner les listes.
+- **Éditer** pour ouvrir un pad : nom, couleur, icône, volume, liste, position, boucle,
   SYNC BPM, changer ou importer le son, supprimer.
-- En mode édition, les flèches ‹ › déplacent un pad dans la page.
+- En mode édition, les flèches ‹ › déplacent un pad dans la liste.
 - Tout est sauvegardé automatiquement (configuration dans le navigateur, fichiers importés en IndexedDB).
 
-### Raccourcis sur la table
+### Raccourcis intégrés à la table
 
-La barre **RACCOURCIS** affiche les 8 premiers pads de la page active, directement sous les decks.
-Chaque pad porte son numéro : les touches **`1`–`8`** déclenchent le son même quand la barre est fermée.
-Le bouton **Moment DJ** du soundboard affiche ou masque cette barre ; l'icône livre y ouvre la
-librairie, et le volume / Stop All sont à portée de main.
+Sous les deux decks et le mixer, la barre **LISTES** fait partie de la table : tout tient dans
+l'écran, sans chevauchement ni défilement sur un écran de bureau ou un iPad paysage.
+
+- Les **listes** défilent d'un clic : Moment DJ, Transitions, Boucles…
+- **+** crée une nouvelle liste, **⋯** ouvre la gestion (renommer, ordre, supprimer).
+- Les 8 premiers pads de la liste active restent affichés ; chaque pad porte son numéro et les
+  touches **`1`–`8`** le déclenchent.
+- L'icône livre ouvre la librairie ; le volume et **Stop All** sont juste à côté.
 
 ### Librairie libre de droit
 
-Bouton **Librairie** en haut du soundboard (ou icône livre dans la barre RACCOURCIS) :
-recherche, filtres par catégorie, préécoute ▶, puis **Ajouter** pour poser le son sur la page active.
+Bouton **Librairie** en haut du soundboard (ou icône livre dans la barre LISTES) :
+recherche, filtres par catégorie, préécoute ▶, puis **Ajouter** pour poser le son sur la liste active.
 Tous les sons fournis sont des **créations originales Nightdrive**, libres de droit — aucun sample commercial.
 
 34 sons fournis :
@@ -190,7 +194,7 @@ Pour les boucles, **SYNC BPM** (dans l'éditeur) cale la vitesse sur le deck ma�
 **Librairie → Importer un son** (ou **Importer** dans l'éditeur d'un pad).
 MP3, WAV, M4A, OGG selon le navigateur ; 25 Mo max. Les fichiers restent sur l'appareil
 (IndexedDB) et sont rechargés au prochain lancement. Le nom, la couleur, l'icône, le volume et
-la page se règlent dans l'éditeur ; « Changer » remplace le son d'un pad.
+la liste se règlent dans l'éditeur ; « Changer » remplace le son d'un pad.
 
 ### Mixer les sons avec la musique
 
@@ -199,7 +203,7 @@ decks sans couper ni interrompre la musique. Le limiteur protège la sortie.
 
 - **STOP ALL** coupe tous les pads, au choix net ou en fondu.
 - **VOL** règle le volume général du soundboard (chaque pad a aussi son propre volume).
-- Les 8 pads de la barre RACCOURCIS se déclenchent au clic ou avec les touches `1`–`8`.
+- Les 8 pads de la barre LISTES se déclenchent au clic ou avec les touches `1`–`8`.
 
 > L'audio web démarre après un geste (un clic sur un pad suffit). Les sons importés sont liés
 > au navigateur et à l'adresse de l'application.

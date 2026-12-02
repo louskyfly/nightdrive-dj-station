@@ -173,7 +173,9 @@ l'écran, sans chevauchement ni défilement sur un écran de bureau ou un iPad p
 
 Bouton **Librairie** en haut du soundboard (ou icône livre dans la barre LISTES) :
 recherche, filtres par catégorie, préécoute ▶, puis **Ajouter** pour poser le son sur la liste active.
-Tous les sons fournis sont des **créations originales Nightdrive**, libres de droit — aucun sample commercial.
+Tous les sons fournis sont **libres de droit** : enregistrements réels sous **licence CC0 1.0**
+(Freesound), plus les jingles originaux Nightdrive. Aucun sample commercial.
+Crédits détaillés (auteur + lien Freesound) : [`public/assets/sounds/CREDITS.md`](public/assets/sounds/CREDITS.md).
 
 34 sons fournis :
 

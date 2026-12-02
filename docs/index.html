@@ -233,6 +233,7 @@
         <span><kbd>Espace</kbd> play/pause deck A</span>
         <span><kbd>Entrée</kbd> cue deck A</span>
         <span><kbd>Clic</kbd> sur la waveform pour naviguer</span>
+        <span><kbd>1–8</kbd> pads du soundboard</span>
       </div>
 
       <button class="sb-quick-pill" id="sbQuickPill" type="button" title="Ouvrir les pads Moment DJ">
@@ -242,9 +243,12 @@
 
       <div class="sb-quick hidden" id="sbQuickBar">
         <div class="sb-quick-head">
-          <span class="sb-quick-title">MOMENT DJ</span>
+          <span class="sb-quick-title">RACCOURCIS</span>
           <b id="sbQuickPage">Moment DJ</b>
           <div class="sb-quick-tools">
+            <button id="sbQuickLibrary" class="sb-quick-btn" type="button" title="Librairie libre de droit">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5z"/><path d="M4 18.5A2.5 2.5 0 0 1 6.5 16H20"/></svg>
+            </button>
             <input type="range" id="sbQuickVol" class="sb-range" min="0" max="100" value="85" aria-label="Volume soundboard">
             <button id="sbQuickStop" class="sb-quick-btn" title="Tout arrêter" type="button">■</button>
             <button id="sbQuickClose" class="sb-quick-btn" title="Fermer" type="button">×</button>
@@ -370,7 +374,10 @@
           </div>
           <div class="sb-head-actions">
             <button class="btn" id="sbAddPad" type="button">+ Pad</button>
-            <button class="btn" id="sbLibraryBtn" type="button">Sons</button>
+            <button class="btn" id="sbLibraryBtn" type="button" title="Librairie libre de droit">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5z"/><path d="M4 18.5A2.5 2.5 0 0 1 6.5 16H20"/></svg>
+              Librairie
+            </button>
             <button class="btn" id="sbPagesBtn" type="button">Pages</button>
             <button class="btn" id="sbEdit" type="button" aria-pressed="false">Éditer</button>
             <div class="sb-vol">
@@ -740,6 +747,11 @@
           <button class="btn tiny sb-loop-toggle" id="sbPadLoop" type="button" aria-pressed="false">∞ Boucle</button>
         </div>
 
+        <div class="sb-field" id="sbSyncField">
+          <span>Tempo</span>
+          <button class="btn tiny sb-loop-toggle" id="sbPadSync" type="button" aria-pressed="false">SYNC BPM</button>
+        </div>
+
         <div class="sb-field">
           <span>Couleur</span>
           <div class="sb-colors" id="sbPadColors"></div>
@@ -762,14 +774,16 @@
 <div class="modal hidden" id="sbLibModal" role="dialog" aria-modal="true">
   <div class="modal-card sb-lib-card">
     <button class="btn icon modal-close" data-close>×</button>
-    <h2 id="sbLibTitle">Bibliothèque de sons</h2>
+    <h2 id="sbLibTitle">Librairie libre de droit</h2>
+    <p class="sb-lib-sub" id="sbLibSub">Sons originaux Nightdrive, libres de droit. Préécoute, puis ajoute au soundboard.</p>
     <div class="sb-lib-head">
-      <div class="sb-lib-filters" id="sbLibFilters"></div>
+      <input class="sb-input sb-lib-search" id="sbLibSearch" type="search" placeholder="Rechercher un son…" autocomplete="off">
       <button class="btn primary" id="sbImportBtn" type="button">Importer un son</button>
       <input type="file" id="sbFileInput" accept="audio/*" multiple hidden>
     </div>
+    <div class="sb-lib-filters" id="sbLibFilters"></div>
     <div class="sb-lib-list" id="sbLibList"></div>
-    <p class="sb-lib-note">Sons originaux synthétisés · MP3, WAV, M4A, OGG selon le navigateur. Les sons importés restent sur cet appareil.</p>
+    <p class="sb-lib-note">Sons fournis : créations originales Nightdrive, libres de droit — aucun sample commercial. Import : MP3, WAV, M4A, OGG selon le navigateur ; les fichiers restent sur cet appareil.</p>
   </div>
 </div>
 
@@ -835,10 +849,10 @@
 
         <h4 class="help-sub">Soundboard</h4>
         <ul>
-          <li>Onglet <b>Soundboard</b> : pads de sons par pages, préécoute, boucle, volume individuel.</li>
-          <li><b>Éditer</b> : nom, couleur, icône, volume, page, boucle, changement de son.</li>
-          <li><b>Sons</b> : bibliothèque intégrée + import MP3/WAV/M4A/OGG, conservé sur l'appareil.</li>
-          <li><b>Moment DJ</b> : barre de 8 pads sur la table de mixage ; touches 1 à 8.</li>
+          <li>Onglet <b>Soundboard</b> : pads par pages, préécoute, boucle, volume, sync BPM.</li>
+          <li><b>Librairie</b> libre de droit : 34 sons originaux, recherche, préécoute, ajout en un clic.</li>
+          <li><b>Raccourcis</b> : barre sous les decks, touches <b>1–8</b> toujours actives sur la table.</li>
+          <li><b>Éditer</b> : nom, couleur, icône, volume, page, boucle, SYNC BPM, import.</li>
         </ul>
       </div>
     </div>

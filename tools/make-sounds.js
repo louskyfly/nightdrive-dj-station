@@ -366,6 +366,98 @@ const sounds = {};
   sounds['scratch.wav'] = normalize(x);
 }
 
+/* --------------------- outils DJ supplémentaires ------------------ */
+{
+  const x = make(3.5);
+  [0, 0.62, 1.24].forEach((t) => {
+    tone(x, { t0: t, dur: 0.14, freq: 880, type: 'sine', gain: 0.32, attack: 0.004, decay: 20 });
+    tone(x, { t0: t, dur: 0.11, freq: 1760, type: 'sine', gain: 0.07, attack: 0.004, decay: 24 });
+  });
+  tone(x, { t0: 1.95, dur: 0.38, freq: 1320, type: 'sine', gain: 0.42, attack: 0.005, decay: 6 });
+  tone(x, { t0: 1.95, dur: 0.38, freq: 660, type: 'triangle', gain: 0.1, attack: 0.005, decay: 7 });
+  sounds['countdown.wav'] = normalize(x);
+}
+{
+  const x = make(2.9);
+  noise(x, { dur: 2.5, gain: 0.4, cutoff: 3000, cutoffEnd: 11000, q: 1.3, mode: 'band', attack: 1.6, release: 0.02, shape: (p) => p * p });
+  noise(x, { t0: 2.45, dur: 0.38, gain: 0.35, cutoff: 7000, mode: 'high', attack: 0.001, decay: 9 });
+  sounds['reverse-cymbal.wav'] = normalize(x);
+}
+{
+  const x = make(3.4);
+  noise(x, { dur: 3.2, gain: 0.42, cutoff: 5200, mode: 'high', attack: 0.002, decay: 1.25 });
+  noise(x, { dur: 2.4, gain: 0.18, cutoff: 9000, cutoffEnd: 4200, q: 2, mode: 'band', attack: 0.002, decay: 1.7 });
+  sounds['crash.wav'] = normalize(x);
+}
+{
+  const x = make(4.3);
+  let t = 0;
+  for (let i = 0; i < 28; i++) {
+    const p = i / 28;
+    t += 0.24 * (1 - Math.pow(p, 0.7)) + 0.045;
+    clapBurst(x, Math.min(t, 3.7), 0.04 + p * 0.15);
+  }
+  clapBurst(x, 3.9, 0.24);
+  noise(x, { t0: 3.75, dur: 0.4, gain: 0.1, cutoff: 4200, mode: 'high', decay: 7 });
+  sounds['snare-build.wav'] = normalize(x);
+}
+{
+  const x = make(2.5);
+  tone(x, { dur: 1.9, freq: 92, freqEnd: 26, type: 'sine', gain: 0.75, attack: 0.005, decay: 1.5, release: 0.25 });
+  noise(x, { dur: 0.2, gain: 0.2, cutoff: 180, mode: 'low', decay: 12 });
+  tone(x, { t0: 0.02, dur: 0.4, freq: 60, type: 'sine', gain: 0.2, attack: 0.002, decay: 4 });
+  sounds['sub-drop.wav'] = normalize(x);
+}
+{
+  const x = make(1.9);
+  tone(x, { dur: 1.6, freq: 240, freqEnd: 12, type: 'saw', gain: 0.24, attack: 0.005, release: 0.2, vibrato: 0.04, vibRate: 9 });
+  noise(x, { dur: 1.4, gain: 0.12, cutoff: 2500, cutoffEnd: 100, mode: 'band', decay: 1.2 });
+  lowpassBuffer(x, 2200, 0.8);
+  sounds['tape-stop.wav'] = normalize(x);
+}
+{
+  const x = make(1.5);
+  noise(x, { dur: 1.25, gain: 0.32, cutoff: 600, cutoffEnd: 9000, q: 1.5, mode: 'band', attack: 0.01, release: 0.05, shape: (p) => p });
+  tone(x, { dur: 1.25, freq: 120, freqEnd: 1200, type: 'saw', gain: 0.1, attack: 0.01, release: 0.05 });
+  for (let i = 0; i < 6; i++) {
+    noise(x, { t0: i * 0.16, dur: 0.08, gain: 0.14, cutoff: 1000 + i * 650, q: 2, mode: 'band', attack: 0.002, decay: 14 });
+  }
+  sounds['rewind.wav'] = normalize(x);
+}
+{
+  const bpm = 124;
+  const beat = 60 / bpm;
+  const x = make(8 * beat);
+  for (let b = 0; b < 8; b++) kick(x, b * beat, 0.9);
+  sounds['kick-loop-124.wav'] = normalize(x, 0.9);
+}
+{
+  const bpm = 124;
+  const beat = 60 / bpm;
+  const x = make(8 * beat);
+  for (let i = 0; i < 32; i++) {
+    const t = (i * beat) / 4;
+    noise(x, { t0: t, dur: 0.035, gain: i % 4 === 0 ? 0.1 : 0.05, cutoff: 9000, mode: 'high', attack: 0.001, decay: 60 });
+  }
+  for (let i = 0; i < 15; i++) {
+    const t = (i * beat) / 2 + beat / 4;
+    noise(x, { t0: t, dur: 0.18, gain: 0.045, cutoff: 7000, mode: 'high', attack: 0.002, decay: 14 });
+  }
+  sounds['hat-loop-124.wav'] = normalize(x, 0.75);
+}
+{
+  const bpm = 124;
+  const beat = 60 / bpm;
+  const x = make(8 * beat);
+  for (let b = 0; b < 8; b++) {
+    if (b % 4 === 1 || b % 4 === 3) clapBurst(x, b * beat, 0.16);
+  }
+  for (let i = 0; i < 32; i++) {
+    if (i % 2 === 0) noise(x, { t0: (i * beat) / 4, dur: 0.03, gain: 0.04, cutoff: 8000, mode: 'high', decay: 50 });
+  }
+  sounds['perc-loop-124.wav'] = normalize(x, 0.8);
+}
+
 /* ------------------------------- écriture ------------------------- */
 let total = 0;
 const list = [];

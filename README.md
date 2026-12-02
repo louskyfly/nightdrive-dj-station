@@ -150,31 +150,44 @@ Onglet **Soundboard** (le troisième, icône de pads).
 
 ### Pads et pages
 
-- Grille de grands pads tactiles : nom, couleur, icône, volume, boucle.
-- 8 pages fournies : Moment DJ, Transitions, Ambiance, Effets, Jingles, Percussions, Foule, Humour.
+- Grille de grands pads tactiles : nom, couleur, icône, volume, boucle, synchronisation BPM.
+- **9 pages** fournies : Moment DJ, Transitions, Boucles, Ambiance, Effets, Jingles, Percussions, Foule, Humour.
 - **Pages** pour ajouter, renommer, supprimer et réordonner les pages.
 - **Éditer** pour ouvrir un pad : nom, couleur, icône, volume, page, position, boucle,
-  changer ou importer le son, supprimer.
+  SYNC BPM, changer ou importer le son, supprimer.
 - En mode édition, les flèches ‹ › déplacent un pad dans la page.
 - Tout est sauvegardé automatiquement (configuration dans le navigateur, fichiers importés en IndexedDB).
 
-### Sons fournis
+### Raccourcis sur la table
 
-24 sons originaux synthétisés (aucun sample commercial) :
+La barre **RACCOURCIS** affiche les 8 premiers pads de la page active, directement sous les decks.
+Chaque pad porte son numéro : les touches **`1`–`8`** déclenchent le son même quand la barre est fermée.
+Le bouton **Moment DJ** du soundboard affiche ou masque cette barre ; l'icône livre y ouvre la
+librairie, et le volume / Stop All sont à portée de main.
 
-- **Transitions** : riser, downlifter, impact, vinyl stop
-- **Effets** : laser, zap, sirène, air horn
+### Librairie libre de droit
+
+Bouton **Librairie** en haut du soundboard (ou icône livre dans la barre RACCOURCIS) :
+recherche, filtres par catégorie, préécoute ▶, puis **Ajouter** pour poser le son sur la page active.
+Tous les sons fournis sont des **créations originales Nightdrive**, libres de droit — aucun sample commercial.
+
+34 sons fournis :
+
+- **Transitions** : riser, downlifter, impact, countdown, reverse cymbal, sub drop, vinyl stop, tape stop
+- **Boucles** : kick, hats et percussions à 124 BPM — elles suivent le BPM du deck maître
+- **Effets** : laser, zap, sirène, air horn, rewind
 - **Jingles** : deux jingles, stab
 - **Ambiances** : club, pluie, rue (bouclables)
-- **Percussions** : clap, snare roll, tom, cowbell
+- **Percussions** : clap, snare roll, tom, cowbell, crash, snare build
 - **Foule** : applaudissements, cri de joie, chant
 - **Humour** : trombone triste, boing, scratch
 
-Préécoute (▶ sur un pad ou dans la bibliothèque), lecture en boucle (∞), plusieurs sons simultanément.
+Préécoute (▶ sur un pad ou dans la librairie), lecture en boucle (∞), plusieurs sons simultanément.
+Pour les boucles, **SYNC BPM** (dans l'éditeur) cale la vitesse sur le deck maître.
 
 ### Importer ses sons
 
-**Sons → Importer un son** (ou **Importer** dans l'éditeur d'un pad).
+**Librairie → Importer un son** (ou **Importer** dans l'éditeur d'un pad).
 MP3, WAV, M4A, OGG selon le navigateur ; 25 Mo max. Les fichiers restent sur l'appareil
 (IndexedDB) et sont rechargés au prochain lancement. Le nom, la couleur, l'icône, le volume et
 la page se règlent dans l'éditeur ; « Changer » remplace le son d'un pad.
@@ -186,9 +199,7 @@ decks sans couper ni interrompre la musique. Le limiteur protège la sortie.
 
 - **STOP ALL** coupe tous les pads, au choix net ou en fondu.
 - **VOL** règle le volume général du soundboard (chaque pad a aussi son propre volume).
-- **Moment DJ** affiche une barre de 8 pads sur la table de mixage : on déclenche les sons sans
-  quitter les decks. Les 8 premiers pads de la page active y apparaissent ; touches `1`–`8`
-  au clavier.
+- Les 8 pads de la barre RACCOURCIS se déclenchent au clic ou avec les touches `1`–`8`.
 
 > L'audio web démarre après un geste (un clic sur un pad suffit). Les sons importés sont liés
 > au navigateur et à l'adresse de l'application.

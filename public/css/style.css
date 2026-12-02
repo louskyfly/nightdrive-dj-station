@@ -1828,3 +1828,20 @@ a.btn { text-decoration: none; }
 .sb-editor-preview .sb-pad-act { pointer-events: none; }
 
 .help-sub { margin-top: 16px; }
+
+.sb-sync {
+  font-style: normal; font-size: 6px; letter-spacing: .04em;
+  color: var(--cyan); border: 1px solid currentColor; border-radius: 3px;
+  padding: 0 3px; opacity: .85;
+}
+.sb-qpad .sb-qkey {
+  position: absolute; top: 4px; right: 5px; z-index: 2;
+  font-family: var(--mono); font-size: 7px; line-height: 1; color: #e9ecf1;
+  background: rgba(0, 0, 0, .55); border: 1px solid rgba(255, 255, 255, .15);
+  border-radius: 3px; padding: 2px 3px;
+}
+.sb-quick-btn svg { width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.sb-lib-sub { margin: -2px 0 10px; font-size: 10.5px; line-height: 1.5; color: #6d7683; }
+.sb-lib-search { flex: 1 1 220px; min-width: 160px; height: 30px; }
+.sb-lib-head { align-items: center; }
+.sb-lib-filters { margin-bottom: 10px; }

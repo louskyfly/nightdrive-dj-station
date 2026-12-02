@@ -7,6 +7,7 @@ const DB_STORE = 'blobs';
 
 const CATEGORIES = [
   { id: 'transitions', label: 'Transitions', color: '#ff8a1e' },
+  { id: 'loops', label: 'Boucles', color: '#3dff9a' },
   { id: 'fx', label: 'Effets', color: '#3fe4ff' },
   { id: 'jingles', label: 'Jingles', color: '#a78bfa' },
   { id: 'ambiances', label: 'Ambiances', color: '#3dff9a' },
@@ -62,20 +63,33 @@ const BUILTINS = [
   { id: 'trombone', name: 'Trombone triste', file: 'trombone.wav', category: 'humour', icon: 'music', color: '#ff4d5e', volume: 0.7, loop: false, duration: 2.8 },
   { id: 'boing', name: 'Boing', file: 'boing.wav', category: 'humour', icon: 'wave', color: '#ff9a33', volume: 0.65, loop: false, duration: 1 },
   { id: 'scratch', name: 'Scratch', file: 'scratch.wav', category: 'humour', icon: 'wave', color: '#ff4d5e', volume: 0.7, loop: false, duration: 1 },
+  { id: 'countdown', name: 'Countdown 3·2·1', file: 'countdown.wav', category: 'transitions', icon: 'music', color: '#ffd166', volume: 0.7, loop: false, duration: 3.5 },
+  { id: 'reverse-cymbal', name: 'Reverse cymbal', file: 'reverse-cymbal.wav', category: 'transitions', icon: 'up', color: '#a78bfa', volume: 0.65, loop: false, duration: 2.9 },
+  { id: 'sub-drop', name: 'Sub drop', file: 'sub-drop.wav', category: 'transitions', icon: 'down', color: '#5b8def', volume: 0.75, loop: false, duration: 2.5 },
+  { id: 'tape-stop', name: 'Tape stop', file: 'tape-stop.wav', category: 'transitions', icon: 'disc', color: '#ff8a1e', volume: 0.7, loop: false, duration: 1.9 },
+  { id: 'crash', name: 'Crash', file: 'crash.wav', category: 'percussions', icon: 'burst', color: '#ffd166', volume: 0.7, loop: false, duration: 3.4 },
+  { id: 'snare-build', name: 'Snare build', file: 'snare-build.wav', category: 'percussions', icon: 'clap', color: '#ffb35c', volume: 0.7, loop: false, duration: 4.3 },
+  { id: 'rewind', name: 'Rewind', file: 'rewind.wav', category: 'fx', icon: 'loop', color: '#3fe4ff', volume: 0.7, loop: false, duration: 1.5 },
+  { id: 'kick-loop', name: 'Kick loop 124', file: 'kick-loop-124.wav', category: 'loops', icon: 'disc', color: '#3dff9a', volume: 0.65, loop: true, bpm: 124, sync: true, duration: 3.87 },
+  { id: 'hat-loop', name: 'Hat loop 124', file: 'hat-loop-124.wav', category: 'loops', icon: 'wave', color: '#c6ff3d', volume: 0.55, loop: true, bpm: 124, sync: true, duration: 3.87 },
+  { id: 'perc-loop', name: 'Perc loop 124', file: 'perc-loop-124.wav', category: 'loops', icon: 'clap', color: '#ffd166', volume: 0.6, loop: true, bpm: 124, sync: true, duration: 3.87 },
 ];
 
 const BUILTIN_MAP = new Map(BUILTINS.map((s) => [s.id, s]));
 
 const DEFAULT_PAGES = [
-  { id: 'moment', name: 'Moment DJ', sounds: ['airhorn', 'clap', 'cheer', 'laser', 'scratch', 'impact', 'riser', 'trombone'] },
-  { id: 'transitions', name: 'Transitions', sounds: ['riser', 'downlifter', 'impact', 'vinyl-stop', 'stab'] },
+  { id: 'moment', name: 'Moment DJ', sounds: ['countdown', 'riser', 'impact', 'airhorn', 'clap', 'snare-roll', 'cheer', 'kick-loop'] },
+  { id: 'transitions', name: 'Transitions', sounds: ['riser', 'downlifter', 'impact', 'sub-drop', 'reverse-cymbal', 'vinyl-stop', 'tape-stop', 'rewind'] },
+  { id: 'boucles', name: 'Boucles', sounds: ['kick-loop', 'hat-loop', 'perc-loop'] },
   { id: 'ambiance', name: 'Ambiance', sounds: ['club', 'rain', 'street'] },
-  { id: 'effets', name: 'Effets', sounds: ['laser', 'zap', 'siren', 'airhorn', 'boing', 'scratch'] },
+  { id: 'effets', name: 'Effets', sounds: ['laser', 'zap', 'siren', 'airhorn', 'boing', 'scratch', 'rewind'] },
   { id: 'jingles', name: 'Jingles', sounds: ['jingle-night', 'jingle-club', 'stab'] },
-  { id: 'percussions', name: 'Percussions', sounds: ['clap', 'snare-roll', 'tom', 'cowbell'] },
+  { id: 'percussions', name: 'Percussions', sounds: ['clap', 'snare-roll', 'tom', 'cowbell', 'crash', 'snare-build'] },
   { id: 'foule', name: 'Foule', sounds: ['applause', 'cheer', 'chant'] },
   { id: 'humour', name: 'Humour', sounds: ['trombone', 'boing', 'scratch'] },
 ];
+
+const OLD_MOMENT = ['airhorn', 'clap', 'cheer', 'laser', 'scratch', 'impact', 'riser', 'trombone'];
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -110,16 +124,17 @@ function defaultState() {
         icon: sound.icon,
         volume: sound.volume,
         loop: !!sound.loop,
+        sync: !!sound.sync,
         order,
       });
     });
   }
   return {
-    version: 1,
+    version: 2,
     pages,
     pads,
     imported: [],
-    settings: { master: 0.85, fade: true, quickBar: false, activePage: 'moment' },
+    settings: { master: 0.85, fade: true, quickBar: true, activePage: 'moment' },
   };
 }
 
@@ -149,6 +164,7 @@ export class Soundboard {
     this.libraryMode = 'add';
     this.libraryTarget = null;
     this.libraryFilter = 'all';
+    this.librarySearch = '';
     this.importTargetPadId = null;
     this._preloading = false;
     this._preloaded = false;
@@ -162,6 +178,7 @@ export class Soundboard {
     this._bind();
     this._initDb();
     this._renderAll();
+    if (this._migrated) setTimeout(() => this.save(true), 40);
     if (this.state.settings.quickBar) {
       setTimeout(() => this.preload(), 1200);
     }
@@ -180,6 +197,72 @@ export class Soundboard {
           if (!parsed.pages.some((p) => p.id === parsed.settings.activePage)) {
             parsed.settings.activePage = parsed.pages[0].id;
           }
+
+          // migration v1 → v2 : raccourcis visibles, page Boucles, Moment DJ actualisé
+          const version = Number(parsed.version || 1);
+          if (version < 2) {
+            parsed.settings.quickBar = true;
+
+            if (!parsed.pages.some((p) => p.id === 'boucles')) {
+              const page = DEFAULT_PAGES.find((p) => p.id === 'boucles');
+              if (page) {
+                const at = parsed.pages.findIndex((p) => p.id === 'transitions');
+                const pageObj = { id: page.id, name: page.name };
+                if (at >= 0) parsed.pages.splice(at + 1, 0, pageObj);
+                else parsed.pages.push(pageObj);
+                let order = parsed.pads.filter((p) => p.pageId === 'boucles').length;
+                for (const sid of page.sounds) {
+                  const s = BUILTIN_MAP.get(sid);
+                  if (!s) continue;
+                  parsed.pads.push({
+                    id: `pad-boucles-${order}`,
+                    pageId: 'boucles',
+                    soundId: s.id,
+                    name: s.name,
+                    color: s.color,
+                    icon: s.icon,
+                    volume: s.volume,
+                    loop: !!s.loop,
+                    sync: !!s.sync,
+                    order,
+                  });
+                  order++;
+                }
+              }
+            }
+
+            const moment = parsed.pads
+              .filter((p) => p.pageId === 'moment')
+              .sort((a, b) => a.order - b.order);
+            const untouched = moment.length === OLD_MOMENT.length && moment.every((p, i) => {
+              const s = BUILTIN_MAP.get(p.soundId);
+              return p.soundId === OLD_MOMENT[i] && s && p.name === s.name && p.color === s.color
+                && Math.abs((p.volume ?? 0.8) - s.volume) < 0.001;
+            });
+            if (untouched) {
+              const page = DEFAULT_PAGES.find((p) => p.id === 'moment');
+              parsed.pads = parsed.pads.filter((p) => p.pageId !== 'moment');
+              page.sounds.forEach((sid, order) => {
+                const s = BUILTIN_MAP.get(sid);
+                if (!s) return;
+                parsed.pads.push({
+                  id: `pad-moment-${order}`,
+                  pageId: 'moment',
+                  soundId: s.id,
+                  name: s.name,
+                  color: s.color,
+                  icon: s.icon,
+                  volume: s.volume,
+                  loop: !!s.loop,
+                  sync: !!s.sync,
+                  order,
+                });
+              });
+            }
+
+            parsed.version = 2;
+            this._migrated = true;
+          }
           return parsed;
         }
       }
@@ -192,7 +275,7 @@ export class Soundboard {
     const write = () => {
       try {
         localStorage.setItem(LS_KEY, JSON.stringify({
-          version: 1,
+          version: 2,
           pages: this.state.pages,
           pads: this.state.pads,
           imported: this.state.imported,
@@ -243,6 +326,7 @@ export class Soundboard {
       quickVol: $('#sbQuickVol'),
       quickStop: $('#sbQuickStop'),
       quickClose: $('#sbQuickClose'),
+      quickLibrary: $('#sbQuickLibrary'),
 
       padModal: $('#sbPadModal'),
       padTitle: $('#sbPadTitle'),
@@ -254,6 +338,8 @@ export class Soundboard {
       padVol: $('#sbPadVol'),
       padVolVal: $('#sbPadVolVal'),
       padLoop: $('#sbPadLoop'),
+      padSync: $('#sbPadSync'),
+      syncField: $('#sbSyncField'),
       padLeft: $('#sbPadLeft'),
       padRight: $('#sbPadRight'),
       padColors: $('#sbPadColors'),
@@ -265,6 +351,8 @@ export class Soundboard {
 
       libModal: $('#sbLibModal'),
       libTitle: $('#sbLibTitle'),
+      libSub: $('#sbLibSub'),
+      libSearch: $('#sbLibSearch'),
       libFilters: $('#sbLibFilters'),
       libList: $('#sbLibList'),
       importBtn: $('#sbImportBtn'),
@@ -322,6 +410,7 @@ export class Soundboard {
       this._updateQuickVisibility();
     });
     e.quickStop?.addEventListener('click', () => this.stopAll());
+    e.quickLibrary?.addEventListener('click', () => this.openLibrary('add'));
 
     e.pages?.addEventListener('click', (ev) => {
       const btn = ev.target.closest('[data-page]');
@@ -365,6 +454,15 @@ export class Soundboard {
       this._renderGrid();
       this._renderEditorPreview();
       this._syncEditor();
+      this.save();
+    });
+    e.padSync?.addEventListener('click', () => {
+      if (!this.editingPad) return;
+      this.editingPad.sync = !this.editingPad.sync;
+      this.el.padSync.setAttribute('aria-pressed', String(!!this.editingPad.sync));
+      this._renderGrid();
+      this._renderQuick();
+      this._renderEditorPreview();
       this.save();
     });
     e.padColors?.addEventListener('click', (ev) => {
@@ -428,6 +526,10 @@ export class Soundboard {
       this.libraryFilter = btn.dataset.filter;
       this._renderLibrary();
     });
+    e.libSearch?.addEventListener('input', () => {
+      this.librarySearch = e.libSearch.value || '';
+      this._renderLibrary();
+    });
     e.libList?.addEventListener('click', (ev) => this._onLibraryClick(ev));
 
     e.newPageBtn?.addEventListener('click', () => this.addPage(e.newPageName?.value || ''));
@@ -452,11 +554,10 @@ export class Soundboard {
     if (e.libModal) libObserver.observe(e.libModal, { attributes: true, attributeFilter: ['class'] });
 
     window.addEventListener('keydown', (ev) => {
-      if (!this.state.settings.quickBar) return;
       if ($('#view-booth')?.classList.contains('hidden')) return;
       if (['INPUT', 'TEXTAREA', 'SELECT'].includes(ev.target?.tagName)) return;
       if (/^[1-8]$/.test(ev.key)) {
-        const pad = this.quickPads().filter((p) => p)[Number(ev.key) - 1];
+        const pad = this._padsOfPage(this._activePageId())[Number(ev.key) - 1];
         if (pad) {
           ev.preventDefault();
           this._pressPad(pad);
@@ -500,7 +601,7 @@ export class Soundboard {
     this._refreshAllActive();
   }
 
-  _padHTML(pad, quick) {
+  _padHTML(pad, quick, key = 0) {
     const sound = this.sounds.get(pad.soundId);
     const active = this.isPadActive(pad.id);
     const missing = !sound || this.failed.has(pad.soundId);
@@ -511,13 +612,14 @@ export class Soundboard {
         <span class="sb-qpad-ico">${iconSVG(pad.icon)}</span>
         <span class="sb-qpad-txt"><b>${esc(pad.name)}</b><small>${cat}</small></span>
         <span class="sb-qpad-eq"><i></i><i></i><i></i></span>
+        ${key ? `<span class="sb-qkey">${key}</span>` : ''}
       </div>`;
     }
     return `<div class="sb-pad${active ? ' active' : ''}${this.editMode ? ' edit' : ''}${missing ? ' missing' : ''}${loading ? ' loading' : ''}" data-sb-pad="${pad.id}" style="--c:${pad.color}" role="button" tabindex="0" aria-label="${esc(pad.name)}">
       <span class="sb-pad-strip"></span>
       <span class="sb-pad-top">
         <span class="sb-pad-ico">${iconSVG(pad.icon)}</span>
-        <span class="sb-pad-flags">${pad.loop ? '<i class="sb-loop">∞</i>' : ''}${loading ? '<i class="sb-ld"></i>' : ''}</span>
+        <span class="sb-pad-flags">${pad.loop ? '<i class="sb-loop">∞</i>' : ''}${pad.loop && pad.sync && sound?.bpm ? '<i class="sb-sync">SYNC</i>' : ''}${loading ? '<i class="sb-ld"></i>' : ''}</span>
         <button class="sb-pad-act" data-act="act" type="button" aria-label="${active ? 'Arrêter' : 'Préécouter'}">${active ? STOP_ICON : PLAY_ICON}</button>
       </span>
       <span class="sb-pad-name">${esc(pad.name)}</span>
@@ -534,7 +636,7 @@ export class Soundboard {
     if (this.el.quickPage) this.el.quickPage.textContent = page ? page.name : '—';
     const pads = this._padsOfPage(pageId).slice(0, 8);
     this.el.quickPads.innerHTML = pads.length
-      ? pads.map((p) => this._padHTML(p, true)).join('')
+      ? pads.map((p, i) => this._padHTML(p, true, i + 1)).join('')
       : '<span class="sb-quick-empty">Aucun pad sur cette page</span>';
     this._refreshAllActive();
   }
@@ -639,6 +741,15 @@ export class Soundboard {
 
   /* ----------------------------- audio ---------------------------- */
 
+  _referenceBpm(fallback = 124) {
+    const order = [this.booth.masterDeck, 'A', 'B'].filter(Boolean);
+    for (const id of order) {
+      const deck = this.booth.decks[id];
+      if (deck && deck.buffer && deck.bpm) return deck.effectiveBpm || deck.bpm;
+    }
+    return fallback;
+  }
+
   async triggerPad(pad, { preview = false } = {}) {
     if (!pad) return;
     const sound = this.sounds.get(pad.soundId);
@@ -668,6 +779,9 @@ export class Soundboard {
     const src = this.ctx.createBufferSource();
     src.buffer = buffer;
     src.loop = preview ? false : !!pad.loop;
+    if (pad.sync && sound.bpm) {
+      src.playbackRate.value = clamp(this._referenceBpm(sound.bpm) / sound.bpm, 0.5, 2);
+    }
     const gain = this.ctx.createGain();
     gain.gain.value = clamp((pad.volume ?? 0.7) * (preview ? 0.9 : 1), 0, 1.2);
     src.connect(gain);
@@ -902,6 +1016,7 @@ export class Soundboard {
         pad.color = meta.color;
         pad.volume = meta.volume;
         pad.loop = false;
+        pad.sync = false;
       }
     } else {
       pad = this.addPad(id, null, true);
@@ -978,6 +1093,12 @@ export class Soundboard {
     this.el.padPage.innerHTML = this.state.pages
       .map((p) => `<option value="${p.id}"${p.id === pad.pageId ? ' selected' : ''}>${esc(p.name)}</option>`)
       .join('');
+    const hasBpm = !!sound?.bpm;
+    this.el.syncField?.classList.toggle('hidden', !hasBpm);
+    if (this.el.padSync) {
+      this.el.padSync.disabled = !hasBpm;
+      this.el.padSync.setAttribute('aria-pressed', String(!!pad.sync));
+    }
     this._renderEditorColors();
     this._renderEditorIcons();
     this._syncEditor();
@@ -1067,6 +1188,7 @@ export class Soundboard {
       icon: sound.icon,
       volume: sound.volume ?? 0.8,
       loop: !!sound.loop,
+      sync: !!sound.sync,
       order: list.length ? Math.max(...list.map((p) => p.order)) + 1 : 0,
     };
     this.state.pads.push(pad);
@@ -1091,6 +1213,7 @@ export class Soundboard {
     pad.color = sound.color;
     pad.volume = sound.volume ?? 0.8;
     pad.loop = !!sound.loop;
+    pad.sync = !!sound.sync;
     this.save();
     this._renderAll();
     if (this.editingPad?.id === pad.id) this._renderEditor();
@@ -1104,7 +1227,11 @@ export class Soundboard {
     this.libraryMode = mode;
     this.libraryTarget = padId ? this.padById(padId) : null;
     this.libraryFilter = 'all';
-    if (this.el.libTitle) this.el.libTitle.textContent = mode === 'replace' ? 'Changer le son' : 'Bibliothèque de sons';
+    this.librarySearch = '';
+    if (this.el.libSearch) this.el.libSearch.value = '';
+    if (this.el.libTitle) {
+      this.el.libTitle.textContent = mode === 'replace' ? 'Changer le son' : 'Librairie libre de droit';
+    }
     this.el.libModal?.classList.remove('hidden');
     this._renderFilters();
     this._renderLibrary();
@@ -1129,8 +1256,11 @@ export class Soundboard {
     if (!this.el.libList) return;
     this._renderFilters();
     const f = this.libraryFilter;
+    const norm = (v) => String(v).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    const q = norm(this.librarySearch || '').trim();
     const list = [...this.sounds.values()]
       .filter((s) => f === 'all' || s.category === f)
+      .filter((s) => !q || norm(s.name).includes(q) || norm(this._categoryLabel(s)).includes(q))
       .sort((a, b) => {
         if (a.source !== b.source) return a.source === 'local' ? -1 : 1;
         return String(a.name).localeCompare(String(b.name), 'fr');

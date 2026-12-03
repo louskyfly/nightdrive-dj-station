@@ -180,7 +180,8 @@ Crédits détaillés (auteur + lien Freesound) : [`public/assets/sounds/CREDITS.
 34 sons fournis :
 
 - **Transitions** : riser, downlifter, impact, countdown, reverse cymbal, sub drop, vinyl stop, tape stop
-- **Boucles** : kick, hats et percussions à 124 BPM — elles suivent le BPM du deck maître
+- **Boucles** : kick, beat EDM et percussions à 124 BPM — elles suivent le BPM du deck maître
+  en direct, et se lancent sur le prochain temps avec **Sur le temps**.
 - **Effets** : laser, zap, sirène, air horn, rewind
 - **Jingles** : deux jingles, stab
 - **Ambiances** : club, pluie, rue (bouclables)
@@ -189,7 +190,9 @@ Crédits détaillés (auteur + lien Freesound) : [`public/assets/sounds/CREDITS.
 - **Humour** : trombone triste, boing, scratch
 
 Préécoute (▶ sur un pad ou dans la librairie), lecture en boucle (∞), plusieurs sons simultanément.
-Pour les boucles, **SYNC BPM** (dans l'éditeur) cale la vitesse sur le deck maître.
+Pour les boucles, **SYNC BPM** (dans l'éditeur) cale la vitesse sur le deck maître, et les
+boucles déjà lancées suivent les changements de tempo. Le bouton **Sur le temps** (soundboard)
+déclenche les boucles synchronisées au prochain temps du deck, pour un départ propre en mix.
 
 ### Importer ses sons
 
@@ -223,7 +226,7 @@ table de mixage/
 ├─ tools/             générateurs (logo, sons du soundboard)
 ├─ public/
 │  ├─ assets/brand/   logo, favicon, icônes d'application
-│  ├─ assets/sounds/  sons originaux du soundboard
+│  ├─ assets/sounds/  sons libres de droit du soundboard + CREDITS.md
 │  ├─ index.html      table de mixage + mur + soundboard
 │  ├─ screen.html     écran récepteur (un par appareil)
 │  ├─ css/

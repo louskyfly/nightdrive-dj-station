@@ -4,6 +4,7 @@
 const LS_KEY = 'nightdrive.soundboard.v1';
 const DB_NAME = 'nightdrive-soundboard';
 const DB_STORE = 'blobs';
+const SOUND_V = 3;
 
 const CATEGORIES = [
   { id: 'transitions', label: 'Transitions', color: '#ff8a1e' },
@@ -45,7 +46,7 @@ const BUILTINS = [
   { id: 'vinyl-stop', name: 'Vinyl stop', file: 'vinyl-stop.mp3', category: 'transitions', icon: 'disc', color: '#ff8a1e', volume: 0.75, loop: false, duration: 0.8 },
   { id: 'laser', name: 'Laser', file: 'laser.mp3', category: 'fx', icon: 'bolt', color: '#3fe4ff', volume: 0.65, loop: false, duration: 1.87 },
   { id: 'zap', name: 'Zap', file: 'zap.wav', category: 'fx', icon: 'bolt', color: '#6ff0ff', volume: 0.6, loop: false, duration: 0.43 },
-  { id: 'siren', name: 'Sirène', file: 'siren.mp3', category: 'fx', icon: 'wave', color: '#5b8def', volume: 0.6, loop: true, duration: 3.5 },
+  { id: 'siren', name: 'Sirène', file: 'siren.wav', category: 'fx', icon: 'wave', color: '#5b8def', volume: 0.6, loop: true, duration: 4 },
   { id: 'airhorn', name: 'Air horn', file: 'airhorn.mp3', category: 'fx', icon: 'horn', color: '#ffd166', volume: 0.7, loop: false, duration: 2.57 },
   { id: 'jingle-night', name: 'Jingle Nightdrive', file: 'jingle-night.wav', category: 'jingles', icon: 'star', color: '#a78bfa', volume: 0.7, loop: false, duration: 1.6 },
   { id: 'jingle-club', name: 'Jingle Club', file: 'jingle-club.wav', category: 'jingles', icon: 'music', color: '#c4b5fd', volume: 0.7, loop: false, duration: 1.8 },
@@ -130,11 +131,11 @@ function defaultState() {
     });
   }
   return {
-    version: 2,
+    version: 3,
     pages,
     pads,
     imported: [],
-    settings: { master: 0.85, fade: true, quickBar: true, activePage: 'moment' },
+    settings: { master: 0.85, fade: true, quantize: true, quickBar: true, activePage: 'moment' },
   };
 }
 
@@ -146,7 +147,7 @@ export class Soundboard {
     this.state = this._loadState();
     this.sounds = new Map();
     for (const s of BUILTINS) {
-      this.sounds.set(s.id, { ...s, source: 'builtin', url: 'assets/sounds/' + s.file });
+      this.sounds.set(s.id, { ...s, source: 'builtin', url: 'assets/sounds/' + s.file + '?v=' + SOUND_V });
     }
     for (const s of this.state.imported || []) {
       this.sounds.set(s.id, { ...s, source: 'local' });
@@ -169,6 +170,7 @@ export class Soundboard {
     this._preloading = false;
     this._preloaded = false;
     this._savedTimer = 0;
+    this._syncTimer = setInterval(() => this._syncLoopRates(), 250);
 
     this.bus = this.ctx.createGain();
     this.bus.gain.value = this.state.settings.master;
@@ -264,6 +266,22 @@ export class Soundboard {
             parsed.version = 2;
             this._migrated = true;
           }
+
+          // migration v2 → v3 : noms des boucles réelles
+          if (version < 3) {
+            const loopNames = {
+              'kick-loop': ['Kick loop 124', 'Kick 124'],
+              'hat-loop': ['Hat loop 124', 'Beat 124'],
+              'perc-loop': ['Perc loop 124', 'Perc 124'],
+            };
+            for (const pad of parsed.pads) {
+              const names = loopNames[pad.soundId];
+              if (names && pad.name === names[0]) pad.name = names[1];
+            }
+            if (typeof parsed.settings.quantize !== 'boolean') parsed.settings.quantize = true;
+            parsed.version = 3;
+            this._migrated = true;
+          }
           return parsed;
         }
       }
@@ -276,7 +294,7 @@ export class Soundboard {
     const write = () => {
       try {
         localStorage.setItem(LS_KEY, JSON.stringify({
-          version: 2,
+          version: 3,
           pages: this.state.pages,
           pads: this.state.pads,
           imported: this.state.imported,
@@ -316,6 +334,7 @@ export class Soundboard {
       master: $('#sbMaster'),
       masterVal: $('#sbMasterVal'),
       fade: $('#sbFade'),
+      quantize: $('#sbQuantize'),
       quickToggle: $('#sbQuickToggle'),
       status: $('#sbStatus'),
       hint: $('#sbHint'),
@@ -396,6 +415,16 @@ export class Soundboard {
         this._syncControls();
         this.save();
       });
+    });
+
+    e.quantize?.addEventListener('click', () => {
+      this.state.settings.quantize = !(this.state.settings.quantize !== false);
+      this._syncControls();
+      this.save();
+      this.notify(
+        this.state.settings.quantize ? 'Boucles lancées sur le prochain temps' : 'Lancement immédiat',
+        'ok'
+      );
     });
 
     e.quickToggle?.addEventListener('click', () => {
@@ -687,6 +716,12 @@ export class Soundboard {
     if (this.el.masterVal) this.el.masterVal.textContent = Math.round(st.master * 100) + '%';
     if (this.el.quickVol) this.el.quickVol.value = Math.round(st.master * 100);
     this.el.fade?.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String((b.dataset.fade === '1') === st.fade)));
+    if (this.el.quantize) {
+      const on = st.quantize !== false;
+      this.el.quantize.setAttribute('aria-pressed', String(on));
+      this.el.quantize.classList.toggle('primary', on);
+      this.el.quantize.classList.toggle('ghost', !on);
+    }
     if (this.el.quickToggle) this.el.quickToggle.setAttribute('aria-pressed', String(st.quickBar));
     if (this.el.edit) {
       this.el.edit.setAttribute('aria-pressed', String(this.editMode));
@@ -781,13 +816,34 @@ export class Soundboard {
 
   /* ----------------------------- audio ---------------------------- */
 
-  _referenceBpm(fallback = 124) {
+  _referenceDeck() {
     const order = [this.booth.masterDeck, 'A', 'B'].filter(Boolean);
     for (const id of order) {
       const deck = this.booth.decks[id];
-      if (deck && deck.buffer && deck.bpm) return deck.effectiveBpm || deck.bpm;
+      if (deck && deck.buffer && deck.bpm) return deck;
     }
-    return fallback;
+    return null;
+  }
+
+  _referenceBpm(fallback = 124) {
+    const deck = this._referenceDeck();
+    return deck ? (deck.effectiveBpm || deck.bpm || fallback) : fallback;
+  }
+
+  _syncLoopRates() {
+    if (!this.voices.size) return;
+    const deck = this._referenceDeck();
+    if (!deck) return;
+    const ref = deck.effectiveBpm || deck.bpm;
+    if (!ref) return;
+    const now = this.ctx.currentTime;
+    for (const voice of this.voices) {
+      if (!voice.sync || !voice.soundBpm) continue;
+      const rate = clamp(ref / voice.soundBpm, 0.5, 2);
+      if (Math.abs(voice.src.playbackRate.value - rate) > 0.001) {
+        voice.src.playbackRate.setTargetAtTime(rate, now, 0.04);
+      }
+    }
   }
 
   async triggerPad(pad, { preview = false } = {}) {
@@ -816,6 +872,22 @@ export class Soundboard {
       return;
     }
 
+    const quantize = !preview && this.state.settings.quantize !== false && pad.loop && pad.sync;
+    let when = this.ctx.currentTime;
+    if (quantize) {
+      const deck = this._referenceDeck();
+      if (deck && deck.playing) {
+        const bpm = deck.effectiveBpm || deck.bpm;
+        if (bpm > 0) {
+          const beat = 60 / bpm;
+          const phase = ((deck.position % beat) + beat) % beat;
+          let delay = beat - phase;
+          if (delay < 0.05) delay = 0;
+          when += delay;
+        }
+      }
+    }
+
     const src = this.ctx.createBufferSource();
     src.buffer = buffer;
     src.loop = preview ? false : !!pad.loop;
@@ -832,8 +904,10 @@ export class Soundboard {
       gain,
       padId: pad.id,
       soundId: pad.soundId,
-      startedAt: this.ctx.currentTime,
+      startedAt: when,
       duration: buffer.duration,
+      soundBpm: sound.bpm || 0,
+      sync: !preview && !!pad.sync && !!sound.bpm,
       preview,
       stopping: false,
     };
@@ -843,7 +917,7 @@ export class Soundboard {
       this.updateStatus();
     };
     this.voices.add(voice);
-    src.start();
+    src.start(when);
     this.refreshPad(pad.id);
     this.updateStatus();
 

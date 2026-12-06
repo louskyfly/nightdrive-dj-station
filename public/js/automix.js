@@ -15,8 +15,11 @@ const STYLES = {
   filter: 'Balayage de filtres',
   build: 'Montée + drop',
   echo: 'Écho de sortie',
+  brake: 'Frein vinyle',
+  cut: 'Coupe sèche',
 };
-const AUTO_ORDER = ['bass', 'filter', 'build', 'echo'];
+const AUTO_ORDER = ['bass', 'filter', 'build', 'bass', 'echo', 'filter', 'brake'];
+const wrap = (x) => x - Math.round(x);
 
 /* Position du premier temps fort (phase de la grille), en secondes */
 function gridPhase(buffer, bpm) {
@@ -115,9 +118,9 @@ export class AutoMix {
           <option value="auto">Auto (varie)</option>
           ${Object.entries(STYLES).map(([k, v]) => `<option value="${k}">${v}</option>`).join('')}
         </select></label>
-        <label>Longueur<select class="am-beats">
-          <option value="8">8 temps</option><option value="16">16 temps</option><option value="32">32 temps</option>
-        </select></label>
+        <div class="am-len">Longueur
+          <div class="am-len-ctl"><button class="am-mini am-lm" title="Plus court">−</button><b class="am-lv">16 temps</b><button class="am-mini am-lp" title="Plus long">+</button></div>
+        </div>
         <label>Chaque titre<select class="am-limit">
           <option value="0">En entier</option><option value="150">~2 min 30</option><option value="90">~1 min 30</option><option value="60">~1 min</option>
         </select></label>
@@ -150,7 +153,19 @@ export class AutoMix {
       }
       this.el.file.value = '';
     });
-    for (const [cls, key] of [['.am-style', 'style'], ['.am-beats', 'beats'], ['.am-limit', 'limit']]) {
+    this.el.lv = q('.am-lv');
+    const stepLen = (dir) => {
+      const k = this.booth.mixKnob;
+      const steps = this.booth.mixSteps || [16];
+      if (!k) return;
+      const i = clamp(steps.indexOf(this.booth.mixBeats) + dir, 0, steps.length - 1);
+      k.set(i / (steps.length - 1));
+    };
+    q('.am-lm').addEventListener('click', () => stepLen(-1));
+    q('.am-lp').addEventListener('click', () => stepLen(1));
+    this.booth.onMixLen = () => this._onLen();
+    this._onLen();
+    for (const [cls, key] of [['.am-style', 'style'], ['.am-limit', 'limit']]) {
       const s = q(cls);
       s.value = String(this.settings[key]);
       s.addEventListener('change', () => {
@@ -159,6 +174,14 @@ export class AutoMix {
         if (this.cur && !this.trans) this._planMix();
       });
     }
+  }
+
+  get beats() { return this.booth.mixBeats || 16; }
+
+  _onLen() {
+    const b = this.beats;
+    if (this.el?.lv) this.el.lv.textContent = b === 1 ? 'coupe sèche' : b + ' temps';
+    if (this.on && this.cur && !this.trans && !this._armed) this._planMix();
   }
 
   toggle() { this.panel.classList.contains('open') ? this.close() : this.open(); }
@@ -341,16 +364,21 @@ export class AutoMix {
     const meta = this.meta[this.cur] || { startPos: 0 };
     const beat = this._beat(this.cur);
     const short = d.duration < 45;
-    const beats = short ? 8 : this.settings.beats;
+    const beats = short ? Math.min(this.beats, 8) : this.beats;
     const transLen = beats * beat;
     let at = d.duration - transLen - (short ? 0.4 : 4 * beat);
     if (this.settings.limit && !short) at = Math.min(at, (meta.startPos || 0) + this.settings.limit);
+    // cale le départ sur une phrase (16 temps) ou au moins une mesure
+    const ph = meta.phase || 0;
+    const unit = (short ? 4 : 16) * beat;
+    if (d.bpm && at > ph + unit) at = ph + Math.floor((at - ph) / unit) * unit;
     at = Math.max(at, (meta.startPos || 0) + Math.min(8, d.duration * 0.3));
     this.mixAt = at;
     this.transBeats = beats;
   }
 
   _chooseStyle(synced) {
+    if (this.transBeats <= 2) return 'cut';
     if (!synced) return 'echo';
     if (this.settings.style !== 'auto') return this.settings.style;
     const s = AUTO_ORDER[this.styleIdx % AUTO_ORDER.length];
@@ -410,7 +438,7 @@ export class AutoMix {
       if (this.next?.ready) {
         this._status(left > 0 ? `Prochaine transition dans ${fmt(left / (cd._playRate || 1))}` : 'Transition au prochain temps…');
         this.btn.querySelector('span').textContent = 'Auto · ' + fmt(Math.max(0, left / (cd._playRate || 1)));
-        if (left <= 0 && !this._armed) this._arm();
+        if (left <= 0.3 && !this._armed) this._arm();
       } else if (!this.queue.length && !this.next) {
         this._status('Dernier titre de la file. Ajoute des morceaux pour continuer.');
         this.btn.querySelector('span').textContent = 'Auto · fin';
@@ -463,8 +491,9 @@ export class AutoMix {
       const meta = this.meta[this.cur];
       const beat = 60 / c.bpm;
       const rel = (c.position - (meta.phase || 0)) / beat;
-      const nextBeat = Math.ceil(rel / 4 + 0.001) * 4; // début de mesure
+      const nextBeat = Math.ceil(rel / 4 - 0.02) * 4; // début de mesure
       delay = ((nextBeat - rel) * beat) / (c._playRate || 1);
+      if (delay < 0) delay = 0;
       if (delay > 4 * beat) delay = ((Math.ceil(rel + 0.001) - rel) * beat) / (c._playRate || 1);
     }
     clearTimeout(this._armTimer);
@@ -477,7 +506,8 @@ export class AutoMix {
         style, synced,
         from: this.cur, to: nxId,
         startPos: n.position,
-        len: (synced ? this.transBeats : 4) * beatN,
+        len: (synced ? this.transBeats : Math.min(4, this.transBeats)) * beatN,
+        nPhase: this.next.phase || 0,
         t0: b.ctx.currentTime,
         echoed: false,
       };
@@ -496,7 +526,47 @@ export class AutoMix {
     this.el.prog.parentElement.classList.add('hot');
     this.btn.querySelector('span').textContent = 'Auto · mix ' + Math.round(p * 100) + '%';
 
+    // verrouillage de phase : les temps des deux titres restent superposés
+    const c = b.decks[F];
+    if (t.synced && c.playing && c.bpm && n.bpm) {
+      const pc = (c.position - (this.meta[F]?.phase || 0)) / (60 / c.bpm);
+      const pn = (n.position - t.nPhase) / (60 / n.bpm);
+      const err = wrap(pn - pc);
+      const bend = Math.abs(err) < 0.012 ? 0 : clamp(-err * 40, -3, 3);
+      if (Math.abs(bend - n.bend) > 0.05) { n.bend = bend; n._applyRate(); }
+    }
+    // boucle de sortie : le titre sortant ne s'arrête jamais en plein mix
+    if (c.playing && !t.looped && c.bpm && t.style !== 'brake' && t.style !== 'cut') {
+      const leftF = (c.duration - c.position) / (c._playRate || 1);
+      const need = ((1 - p) * t.len) / (n._playRate || 1) + 0.35;
+      if (leftF < need) {
+        const beat = 60 / c.bpm;
+        const bl = [4, 2, 1].find((k) => k * beat < (c.duration - c.position) - 0.05);
+        if (bl) { c.autoLoop(bl); t.looped = true; }
+      }
+    }
+
     switch (t.style) {
+      case 'cut': {
+        if (!t.echoed) { this._echo(F, true); t.echoed = true; }
+        this._crossTo(F, ease(seg(p, 0, 0.2)));
+        this._knob(T, 'low', 0.5);
+        break;
+      }
+      case 'brake': {
+        this._crossTo(F, p < 0.78 ? 0.4 * ease(seg(p, 0, 0.7)) : 0.4 + 0.6 * ease(seg(p, 0.8, 0.86)));
+        this._knob(T, 'low', p < 0.8 ? 0.1 : 0.5);
+        this._knob(T, 'hi', lerp(0.35, 0.5, seg(p, 0, 0.6)));
+        if (p >= 0.78 && c.playing) {
+          if (!t.brakeT) t.brakeT = b.ctx.currentTime;
+          const dur = Math.max(0.5, 1.5 * (60 / (c.bpm || 120)));
+          const k = clamp((b.ctx.currentTime - t.brakeT) / dur, 0, 1);
+          c.bend = -99 * k * k;
+          c._applyRate();
+          if (k >= 1) c.pause();
+        }
+        break;
+      }
       case 'bass': {
         this._crossTo(F, p < 0.5 ? 0.5 * ease(seg(p, 0, 0.5)) : 0.5 + 0.5 * ease(seg(p, 0.56, 1)));
         const sw = ease(seg(p, 0.5, 0.56));
@@ -549,6 +619,11 @@ export class AutoMix {
     this._armed = false;
     this.panel.classList.remove('mixing');
     this._masterFilter(0.5);
+    const nd = b.decks[T];
+    nd.bend = 0; nd._applyRate();
+    const fd = b.decks[F];
+    if (fd.bend) { fd.bend = 0; fd._applyRate(); }
+    if (t.looped) { fd.loop.active = false; fd._updateLoopFlags(); }
     if (aborted) return;
     this._crossTo(T, 0);
     this._knob(T, 'low', 0.5);

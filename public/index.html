@@ -51,7 +51,7 @@
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h5M4 12h9M4 17h13"/><circle cx="12" cy="7" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="20" cy="17" r="2"/></svg>
         <span>Sources</span>
       </button>
-      <button class="btn ghost" id="btnLibrary">
+      <button class="btn ghost" id="btnLibrary" title="Bibliothèque">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18V6M9 18V9M14 18V4M19 18v-7"/></svg>
         Bibliothèque
       </button>
@@ -146,6 +146,12 @@
                   <label>FILTER</label>
                   <div class="knob" data-knob="masterFilter" data-val="0.5" tabindex="0" role="slider" aria-label="Filtre master">
                     <div class="knob-body"><i></i></div><small class="knob-val">OFF</small>
+                  </div>
+                </div>
+                <div class="knob-row mix-row">
+                  <label>MIX</label>
+                  <div class="knob" data-knob="mixLen" data-val="0.55" tabindex="0" role="slider" aria-label="Durée des transitions Auto Mix" title="Durée des transitions Auto Mix">
+                    <div class="knob-body"><i></i></div><small class="knob-val">16 T</small>
                   </div>
                 </div>
                 <div class="limit-led" id="limitLed"><i></i>LIMIT</div>
@@ -910,6 +916,6 @@
 <input type="file" id="fileB" accept="audio/*" hidden>
 
 <script src="vendor/qrcode.js"></script>
-<script type="module" src="js/app.js?v=20261206d"></script>
+<script type="module" src="js/app.js?v=20261206e"></script>
 </body>
 </html>

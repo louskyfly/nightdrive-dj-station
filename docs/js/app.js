@@ -1,14 +1,14 @@
 /* Point d'entrée — onglets, notifications, modales */
 
-import { Booth } from './booth.js?v=20261206d';
+import { Booth } from './booth.js?v=20261206e';
 import { Wall, closeModal } from './wall.js';
 import { LiveInput } from './live.js';
-import { Spotify } from './spotify.js?v=20261206d';
-import { SpotifyLibrary } from './spotify-lib.js?v=20261206d';
+import { Spotify } from './spotify.js?v=20261206e';
+import { SpotifyLibrary } from './spotify-lib.js?v=20261206e';
 import { Tuto } from './tuto.js';
 import { Soundboard } from './soundboard.js';
-import { OnlineMusic } from './online-music.js?v=20261206d';
-import { AutoMix } from './automix.js?v=20261206d';
+import { OnlineMusic } from './online-music.js?v=20261206e';
+import { AutoMix } from './automix.js?v=20261206e';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];

@@ -304,6 +304,20 @@ export class Booth {
       return x === 0 ? 'OFF' : (x > 0 ? 'HP ' : 'LP ') + Math.abs(x) + '%';
     });
 
+    const MIX_STEPS = [1, 2, 4, 8, 12, 16, 24, 32, 48, 64];
+    const mixEl = $('[data-knob="mixLen"]', mixer);
+    if (mixEl) {
+      const saved = parseFloat(localStorage.getItem('nightdrive.mixlen'));
+      if (!Number.isNaN(saved)) mixEl.dataset.val = String(saved);
+      const stepOf = (v) => MIX_STEPS[Math.round(clamp(v, 0, 1) * (MIX_STEPS.length - 1))];
+      this.mixSteps = MIX_STEPS;
+      this.mixKnob = bindKnob(mixEl, (v) => {
+        this.mixBeats = stepOf(v);
+        localStorage.setItem('nightdrive.mixlen', String(v));
+        this.onMixLen?.(this.mixBeats);
+      }, (v) => { const b = stepOf(v); return b === 1 ? 'CUT' : b + ' T'; });
+    } else this.mixBeats = 16;
+
     this.crossFader = bindFader($('[data-fader="cross"]', mixer), false, (v) => {
       this.crossVal = v;
       this._applyCross();

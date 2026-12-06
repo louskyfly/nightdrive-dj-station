@@ -2047,3 +2047,56 @@ a.btn { text-decoration: none; }
 .am-txt small { display: block; font-family: var(--mono); font-size: 8.5px; color: #5f6874; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .am-mini { width: 24px; height: 24px; border-radius: 6px; border: 1px solid #262b33; background: #0c0f13; color: #8a93a0; cursor: pointer; font-size: 12px; padding: 0; }
 .am-mini:hover { color: #e6e9ee; border-color: #3a414c; }
+
+/* ---- Correctifs affichage (molettes, mixer, en-tête) ---- */
+.knob { margin-bottom: 11px; }
+.knob .knob-val { position: absolute; top: calc(100% + 1px); left: 50%; transform: translateX(-50%); white-space: nowrap; line-height: 1; pointer-events: none; }
+.knob::before {
+  -webkit-mask: radial-gradient(circle closest-side, transparent 0 76%, #000 79% 99%, transparent 100%);
+  mask: radial-gradient(circle closest-side, transparent 0 76%, #000 79% 99%, transparent 100%);
+}
+.knob-body { transition: none; }
+.strip, .master { min-height: 0; overflow: hidden; }
+.fader-col { flex: 1 1 auto; min-height: 64px; max-height: 190px; }
+.fader-col .ch-meter { height: auto; }
+.fader-col .vfader { height: auto; align-self: stretch; }
+.master-meter { flex: 0 1 80px; min-height: 34px; height: auto; }
+.mix-row label { color: var(--cyan); }
+.mix-row .knob-body i { background: var(--cyan); box-shadow: 0 0 6px rgba(63, 228, 255, .85); }
+.mix-row .knob::before { background: conic-gradient(from 225deg, var(--cyan) calc(var(--fill, .5) * 270deg), #1b1f25 0); }
+.top-actions { min-width: 0; flex-shrink: 1; }
+.top-actions .btn { flex: none; }
+@media (max-width: 1440px) {
+  .topbar { gap: 12px; padding: 0 14px; }
+  .brand { min-width: 0; }
+  .tab { padding: 9px 12px; }
+  .top-actions { gap: 6px; }
+  .top-actions .btn.ghost:not(.am-btn) { font-size: 0; gap: 0; padding: 0 11px; }
+  .top-actions .btn.ghost:not(.am-btn) span { display: none; }
+}
+@media (max-width: 1100px) {
+  .brand-txt { display: none; }
+  .tab svg { display: none; }
+}
+@media (max-height: 900px) and (min-width: 901px) {
+  .mixer { padding: 9px 8px; gap: 6px; }
+  .mixer-body { gap: 5px; }
+  .strip { gap: 4px; padding: 6px 3px 5px; }
+  .master { gap: 4px; padding: 7px 3px 5px; }
+  .knob { width: 30px; height: 30px; margin-bottom: 9px; }
+  .knob-body { width: 21px; height: 21px; }
+  .knob-body i { height: 6px; top: 2px; }
+  .knob.sm { width: 26px; height: 26px; }
+  .knob.sm .knob-body { width: 19px; height: 19px; }
+  .knob.lg { width: 36px; height: 36px; }
+  .knob.lg .knob-body { width: 26px; height: 26px; }
+  .eq { gap: 2px; padding: 0; }
+  .knob-row { gap: 1px; }
+  .cross { padding: 6px 9px; gap: 3px; }
+  .hfader { height: 28px; }
+}
+.am-len { display: flex; flex-direction: column; gap: 3px; font-family: var(--mono); font-size: 8.5px; color: #6a7380; letter-spacing: .06em; text-transform: uppercase; }
+.am-len-ctl { display: flex; align-items: center; gap: 4px; height: 28px; }
+.am-len-ctl b { flex: 1; text-align: center; font-size: 11px; color: var(--cyan); text-transform: none; letter-spacing: 0; white-space: nowrap; }
+.master-btns { max-width: 100%; }
+.master-btns .btn { min-width: 0; padding: 0 6px; font-size: 7.5px; letter-spacing: .08em; }

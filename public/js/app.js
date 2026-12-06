@@ -3,8 +3,8 @@
 import { Booth } from './booth.js';
 import { Wall, closeModal } from './wall.js';
 import { LiveInput } from './live.js';
-import { Spotify } from './spotify.js';
-import { SpotifyLibrary } from './spotify-lib.js';
+import { Spotify } from './spotify.js?v=20261206b';
+import { SpotifyLibrary } from './spotify-lib.js?v=20261206b';
 import { Tuto } from './tuto.js';
 import { Soundboard } from './soundboard.js';
 

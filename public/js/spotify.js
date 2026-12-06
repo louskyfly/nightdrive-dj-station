@@ -250,6 +250,7 @@ export class Spotify {
         code_challenge_method: 'S256',
         code_challenge: challenge,
         state,
+        show_dialog: 'true',
       });
       location.href = AUTH + '/authorize?' + params.toString();
     } catch (err) {

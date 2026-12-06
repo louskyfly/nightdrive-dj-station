@@ -109,8 +109,19 @@ export class SpotifyLibrary {
       this.loaded = true;
       this.renderPlaylists();
     } catch (err) {
-      this.el.grid.innerHTML = `<div class="sp-empty err">${esc(this._msg(err))}</div>`;
+      const re = err?.status === 403 || err?.status === 401;
+      this.el.grid.innerHTML = `<div class="sp-empty err">${esc(this._msg(err))}${
+        re ? '<br><button class="btn primary" type="button" data-reauth="1" style="margin-top:10px">Reconnecter Spotify</button>' : ''
+      }</div>`;
     }
+  }
+
+  reconnect() {
+    // repart de zéro pour que Spotify redemande toutes les autorisations
+    localStorage.removeItem('nightdrive.spotify.tokens');
+    this.sp.tokens = null;
+    this.loaded = false;
+    this.sp.connect();
   }
 
   isMine(pl) {
@@ -522,7 +533,7 @@ export class SpotifyLibrary {
   _msg(err) {
     if (err?.status === 403) {
       return this.missingScopes().length
-        ? 'Spotify refuse : reconnecte ton compte pour autoriser les playlists.'
+        ? 'Spotify n\'a pas encore autorisé l\'accès à tes playlists. Appuie sur « Reconnecter Spotify » et accepte.'
         : 'Spotify refuse cette action (compte Premium requis, ou compte non ajouté dans « Users » de ton app Spotify).';
     }
     if (err?.status === 404) return err.message.includes('Aucun') ? err.message : 'Appareil introuvable : ouvre l\'appli Spotify sur l\'appareil choisi, puis ↻.';
@@ -533,7 +544,7 @@ export class SpotifyLibrary {
 
   _bind() {
     const e = this.el;
-    e.reauth?.addEventListener('click', () => this.sp.connect());
+    e.reauth?.addEventListener('click', () => this.reconnect());
     e.tabs?.querySelectorAll('button').forEach((b) =>
       b.addEventListener('click', () => {
         this._setView(b.dataset.spView);
@@ -563,7 +574,8 @@ export class SpotifyLibrary {
       const t = ev.target.closest('button');
       if (!t || !e.root.contains(t)) return;
       const d = t.dataset;
-      if (d.open) this.openPlaylist(d.open);
+      if (d.reauth) this.reconnect();
+      else if (d.open) this.openPlaylist(d.open);
       else if (d.play) this.playPlaylist(d.play, false);
       else if (d.shuffle) this.playPlaylist(d.shuffle, true);
       else if (d.track != null) this.playTrack(+d.track);

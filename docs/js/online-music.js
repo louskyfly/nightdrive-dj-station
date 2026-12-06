@@ -135,6 +135,7 @@ export class OnlineMusic {
         art: t.artwork?.['150x150'],
         title: t.title,
         sub: [t.user?.name, fmtDur(t.duration), t.bpm ? Math.round(t.bpm) + ' BPM' : '', t.genre].filter(Boolean).join(' · '),
+        queue: { title: t.title, artist: (t.user?.name || 'AUDIUS').toUpperCase(), url: `${AUDIUS}/tracks/${t.id}/stream?app_name=${APP}`, bpm: t.bpm && t.bpm > 60 && t.bpm < 200 ? t.bpm : 0, art: t.artwork?.['150x150'], src: 'audius' },
         load: (id) => this.loadTo(id, {
           url: `${AUDIUS}/tracks/${t.id}/stream?app_name=${APP}`,
           name: t.title,
@@ -153,6 +154,7 @@ export class OnlineMusic {
         art: t.artworkUrl100 || t.artworkUrl60,
         title: t.trackName,
         sub: [t.artistName, 'extrait 30 s', t.primaryGenreName].filter(Boolean).join(' · '),
+        queue: { title: t.trackName, artist: (t.artistName || '').toUpperCase(), url: t.previewUrl, art: t.artworkUrl100, src: 'extrait' },
         load: (id) => this.loadTo(id, {
           url: t.previewUrl,
           name: t.trackName,
@@ -162,16 +164,24 @@ export class OnlineMusic {
     }
   }
 
-  _item({ art, title, sub, load }) {
+  _item({ art, title, sub, load, queue }) {
     const el = document.createElement('div');
     el.className = 'lib-item om-item';
     el.innerHTML = `
       <div class="li-icon om-art">${art ? `<img src="${esc(art)}" alt="" loading="lazy">` : ''}</div>
       <div class="li-txt"><b>${esc(title)}</b><small>${esc(sub)}</small></div>
       <div class="li-load">
+        <button class="btn tiny om-q" title="Ajouter à la file Auto Mix">＋</button>
         <button class="btn tiny" data-load="A">A</button>
         <button class="btn tiny" data-load="B">B</button>
       </div>`;
+    el.querySelector('.om-q').addEventListener('click', (ev) => {
+      ev.stopPropagation();
+      if (!window.__automix) return;
+      window.__automix.add(queue);
+      ev.currentTarget.classList.add('done');
+      ev.currentTarget.textContent = '✓';
+    });
     el.querySelector('img')?.addEventListener('error', (e) => e.target.remove());
     el.querySelectorAll('[data-load]').forEach((b) => b.addEventListener('click', (ev) => {
       ev.stopPropagation();

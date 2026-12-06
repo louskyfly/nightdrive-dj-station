@@ -299,7 +299,7 @@ export class Booth {
     bindKnob(phones, () => {}, (v) => (v * 10).toFixed(1));
 
     const masterFilter = $('[data-knob="masterFilter"]', mixer);
-    bindKnob(masterFilter, (v) => this.setMasterFilter(v), (v) => {
+    this.masterFilterKnob = bindKnob(masterFilter, (v) => this.setMasterFilter(v), (v) => {
       const x = Math.round((v - 0.5) * 200);
       return x === 0 ? 'OFF' : (x > 0 ? 'HP ' : 'LP ') + Math.abs(x) + '%';
     });

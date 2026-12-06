@@ -9,6 +9,10 @@ const SCOPES = [
   'user-modify-playback-state',
   'user-read-currently-playing',
   'streaming',
+  'playlist-read-private',
+  'playlist-read-collaborative',
+  'playlist-modify-private',
+  'playlist-modify-public',
 ].join(' ');
 
 const LS_CLIENT = 'nightdrive.spotify.client';
@@ -171,6 +175,7 @@ export class Spotify {
       access_token: json.access_token,
       refresh_token: json.refresh_token || this.tokens?.refresh_token,
       expires_at: Date.now() + (json.expires_in || 3600) * 1000,
+      scope: json.scope ?? this.tokens?.scope,
     };
     localStorage.setItem(LS_TOKENS, JSON.stringify(this.tokens));
   }
@@ -254,6 +259,7 @@ export class Spotify {
   }
 
   disconnect() {
+    this.onDisconnected?.();
     this.tokens = null;
     this.profile = null;
     this.player = null;
@@ -417,7 +423,8 @@ export class Spotify {
     if (this.el.status) {
       if (connected) {
         const name = this.profile?.display_name || this.profile?.id || 'compte Spotify';
-        const premium = this.profile ? (this.profile.product === 'premium' ? 'Premium' : 'Gratuit') : '';
+        const prod = this.profile?.product;
+        const premium = prod ? (prod === 'premium' ? 'Premium' : 'Gratuit') : '';
         this.el.status.innerHTML = `<i class="sp-dot"></i> ${escapeHtml(name)}${premium ? ' · ' + premium : ''}`;
         this.el.status.classList.add('on');
       } else {

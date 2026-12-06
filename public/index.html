@@ -668,6 +668,53 @@
           <button class="btn icon" type="button" id="spRefresh" aria-label="Actualiser" disabled>↻</button>
         </div>
 
+
+        <div class="sp-lib hidden" id="spLib">
+          <div class="sp-scope-warn hidden" id="spScopeWarn">
+            <span>Pour voir et créer tes playlists, Spotify doit te redonner l'autorisation (une seule fois).</span>
+            <button class="btn primary tiny" type="button" id="spReauth">Reconnecter Spotify</button>
+          </div>
+
+          <div class="sp-lib-bar">
+            <div class="segmented" id="spLibTabs">
+              <button type="button" data-sp-view="lists" aria-pressed="true">Mes playlists</button>
+              <button type="button" data-sp-view="create" aria-pressed="false">＋ Créer</button>
+            </div>
+            <label class="sp-dev">
+              <span>Jouer sur</span>
+              <select id="spDeviceSel" class="sp-select"><option value="">…</option></select>
+              <button class="btn icon tiny" type="button" id="spDevRefresh" aria-label="Actualiser les appareils et playlists">↻</button>
+            </label>
+          </div>
+          <p class="sp-note sp-sdk" id="spSdkInfo"></p>
+
+          <div id="spViewLists">
+            <input class="sp-input" id="spFilter" type="search" placeholder="Filtrer mes playlists…" autocomplete="off">
+            <div class="sp-grid" id="spPlaylists"></div>
+          </div>
+
+          <div id="spViewDetail" class="hidden">
+            <button class="btn ghost tiny" type="button" id="spBack">← Mes playlists</button>
+            <div class="sp-pl-head" id="spPlHead"></div>
+            <div class="sp-tracks" id="spTracks"></div>
+            <div class="sp-add hidden" id="spAddBox">
+              <b>Ajouter des titres</b>
+              <input class="sp-input" id="spSearch" type="search" placeholder="Titre, artiste…" autocomplete="off">
+              <div class="sp-tracks" id="spResults"></div>
+            </div>
+          </div>
+
+          <div id="spViewCreate" class="hidden">
+            <label class="field"><span>Nom de la playlist</span>
+              <input class="sp-input" id="spNewName" type="text" maxlength="100" placeholder="Ex. Soirée de samedi" autocomplete="off"></label>
+            <label class="field"><span>Description (facultatif)</span>
+              <input class="sp-input" id="spNewDesc" type="text" maxlength="300" placeholder="Créée avec Nightdrive DJ Station" autocomplete="off"></label>
+            <label class="sp-check"><input type="checkbox" id="spNewPublic"> Playlist publique</label>
+            <div class="setup-actions"><button class="btn primary" type="button" id="spCreateBtn">Créer la playlist</button></div>
+            <p class="sp-note">Elle est créée dans ton compte Spotify, puis tu ajoutes les titres en les cherchant.</p>
+          </div>
+        </div>
+
         <div class="sp-actions">
           <button class="btn" type="button" id="spCapture">
             <svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h10M4 18h6"/><circle cx="19" cy="16" r="2.4"/></svg>

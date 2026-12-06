@@ -4,6 +4,7 @@ import { Booth } from './booth.js';
 import { Wall, closeModal } from './wall.js';
 import { LiveInput } from './live.js';
 import { Spotify } from './spotify.js';
+import { SpotifyLibrary } from './spotify-lib.js';
 import { Tuto } from './tuto.js';
 import { Soundboard } from './soundboard.js';
 
@@ -72,6 +73,12 @@ const spotify = new Spotify({
   },
   onConnected: () => openSources('spotify'),
 });
+const spLib = new SpotifyLibrary(spotify, { notify: toast });
+spotify.onDisconnected = () => {
+  spLib.loaded = false;
+  spLib.hideAll();
+};
+window.__spLib = spLib;
 
 const tuto = new Tuto({ booth, notify: toast, onBooth: () => switchTab('booth') });
 window.__tuto = tuto;
@@ -93,7 +100,9 @@ function setSourcesTab(tab) {
   $$('#srcTabs button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.srcTab === tab)));
   $$('[data-src-panel]').forEach((p) => p.classList.toggle('hidden', p.dataset.srcPanel !== tab));
   spotify.setPanel(!isLive);
+  $('#sourcesModal .sources-card')?.classList.toggle('wide', !isLive);
   if (isLive) live.open();
+  else spLib.show();
 }
 
 function openSources(tab = 'live') {

@@ -3,10 +3,11 @@
 import { Booth } from './booth.js';
 import { Wall, closeModal } from './wall.js';
 import { LiveInput } from './live.js';
-import { Spotify } from './spotify.js?v=20261206b';
-import { SpotifyLibrary } from './spotify-lib.js?v=20261206b';
+import { Spotify } from './spotify.js?v=20261206c';
+import { SpotifyLibrary } from './spotify-lib.js?v=20261206c';
 import { Tuto } from './tuto.js';
 import { Soundboard } from './soundboard.js';
+import { OnlineMusic } from './online-music.js?v=20261206c';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -63,6 +64,7 @@ window.__wall = wall;
 
 /* -------------------------- sources / live ------------------------ */
 
+new OnlineMusic({ booth, notify: toast });
 const live = new LiveInput({ booth, notify: toast });
 live.onStarted = () => closeSources();
 const spotify = new Spotify({
